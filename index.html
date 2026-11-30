@@ -1736,12 +1736,12 @@ function sendTruck() {
 
 // ---------------------------------------------------------------- Weather and truck crashes
 const TRUCK_WEATHER = { clear: 1, rain: 0.7, snow: 0.45 };    // how fast trucks drive: snow is the slowest
-const CRASH_CHANCE = { day: 0.03, night: 0.09 };              // for each trip: more crashes at night
-const CRASH_GAP = { day: 50, night: 25 };                     // quiet seconds after a crash
+const CRASH_CHANCE = { day: 0.008, night: 0.025 };              // for each trip: more crashes at night
+const CRASH_GAP = { day: 240, night: 120 };                   // quiet seconds after a crash
 const REPAIR_PRICE = 100;                                     // plus the same again for each truck upgrade
 const FREE_REPAIR = 45;           // after this many seconds it is fixed for free, so you can never get stuck
 const WEATHER_FADE = 12;          // seconds for rain or snow to slowly start, and to slowly stop
-const weather = { kind: "clear", left: 50, amount: 0 };    // amount: 0 is nothing, 1 is full rain or snow
+const weather = { kind: "clear", left: 300, amount: 0 };    // amount: 0 is nothing, 1 is full rain or snow
 let crashQuiet = 0;               // seconds until another crash can happen
 
 function updateWeather(dt) {
@@ -1757,10 +1757,10 @@ function updateWeather(dt) {
     weather.left = 50 + Math.random() * 30;
   } else {
     weather.kind = "clear";
-    weather.left = 60 + Math.random() * 50;
+    weather.left = 420 + Math.random() * 300;      // 7 to 12 minutes of clear sky
   }
 }
-function resetWeather() { weather.kind = "clear"; weather.left = 50; weather.amount = 0; crashQuiet = 0; }
+function resetWeather() { weather.kind = "clear"; weather.left = 300; weather.amount = 0; crashQuiet = 0; }
 // trucks slow down little by little as the weather gets worse
 const weatherSpeed = () => 1 - (1 - TRUCK_WEATHER[weather.kind]) * weather.amount;
 
