@@ -1612,17 +1612,51 @@ function slideBox() {
   });
 }
 
-const HOP_GAP = 0.13, HOP_TIME = 0.35;   // each bottle hops from the truck to the table
-const UNLOAD_TIME = HOP_GAP * (BOTTLES - 1) + HOP_TIME;
+// ---- the unloader robots: nothing jumps off a supply truck by itself --------
+// u goes from 0 to 1 while unloading. Each trip goes from trip.from to trip.to. The last tenth goes back to rest.
+function unloadPose(u, rest, trips) {
+  const go = (a, b, w, lift) => {
+    const e = smooth(Math.max(0, Math.min(1, w)));
+    return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e - Math.sin(Math.PI * e) * lift };
+  };
+  const n = trips.length, w = u / 0.9;
+  if (w >= 1) return { hand: go(trips[n - 1].to, rest, (u - 0.9) / 0.1, 4), trip: n - 1, carrying: false, picked: n, placed: n };
+  const k = Math.min(n - 1, Math.floor(w * n)), v = w * n - k;
+  const hand = v < 0.45 ? go(k ? trips[k - 1].to : rest, trips[k].from, v / 0.45, 8) : go(trips[k].from, trips[k].to, (v - 0.5) / 0.45, 14);
+  return { hand, trip: k, carrying: v >= 0.45 && v < 0.95, picked: k + (v >= 0.45 ? 1 : 0), placed: k + (v >= 0.95 ? 1 : 0) };
+}
+
+// a stretchy two-part arm with a claw; thick is the size of the arm
+function drawUnloadArm(mount, hand, paint, thick) {
+  const length = Math.max(thick * 5, Math.hypot(hand.x - mount.x, hand.y - mount.y) / 2 + 5);
+  const elbow = elbowFor(mount.x, mount.y, hand.x, hand.y, length);
+  for (const [a, b] of [[mount, elbow], [elbow, hand]]) { thickLine(a, b, thick + 1, INK); thickLine(a, b, thick, paint); }
+  for (const [point, r] of [[mount, thick + 2], [elbow, thick + 1], [hand, 3]]) {
+    disc(Math.round(point.x), Math.round(point.y), r, INK);
+    disc(Math.round(point.x), Math.round(point.y), r - 1, "#c5ccd8");
+  }
+  const hx = Math.round(hand.x), hy = Math.round(hand.y);
+  box(hx - 5, hy + 2, 11, 2, "#c5ccd8");
+  for (const side of [-7, 6]) box(hx + side, hy + 3, 2, 5, "#c5ccd8");
+}
+
+// bottle and fruit floors: the arm takes two at a time, a whole column from the truck
+const UNLOAD_TIME = 2.6;
+const UNLOAD_REST = { x: 2, y: -56 };
+const UNLOAD_TRIPS = [4, 3, 2, 1, 0].map(column => ({
+  column, from: { x: -45 + column * 9, y: -33 }, to: { x: 12 + column * 11, y: -32 }
+}));
+const bottlePose = () => unloadPose(factory.unload / UNLOAD_TIME, UNLOAD_REST, UNLOAD_TRIPS);
 
 function orderBottles() {
   const t = factory.supply;
   addStep(t, 1.2, u => { factory.supplyAway = 1 - smooth(u); }, () => noise2("horn"), () => { factory.supplyLeaving = false; planCrash("supplyWreck", {}); });
   addStep(t, UNLOAD_TIME, u => {
-    const before = Math.floor((factory.unload || 0) / HOP_GAP);
+    const before = factory.unload === null ? 0 : bottlePose().placed;
     factory.unload = u * UNLOAD_TIME;
-    if (Math.floor(factory.unload / HOP_GAP) !== before) noise2("hop");
-    for (let i = 0; i < BOTTLES; i++) if (factory.unload >= i * HOP_GAP + HOP_TIME) factory.shown[i] = true;
+    const placed = bottlePose().placed;
+    if (placed !== before) noise2("hop");
+    for (const { column } of UNLOAD_TRIPS.slice(0, placed)) factory.shown[column] = factory.shown[column + 5] = true;
   }, () => {                                    // all bottles are out: bring a new package
     factory.unload = null;
     factory.shown.fill(true);
@@ -1706,21 +1740,29 @@ const CRASH_CHANCE = { day: 0.03, night: 0.09 };              // for each trip: 
 const CRASH_GAP = { day: 50, night: 25 };                     // quiet seconds after a crash
 const REPAIR_PRICE = 100;                                     // plus the same again for each truck upgrade
 const FREE_REPAIR = 45;           // after this many seconds it is fixed for free, so you can never get stuck
-const weather = { kind: "clear", left: 50 };
+const WEATHER_FADE = 12;          // seconds for rain or snow to slowly start, and to slowly stop
+const weather = { kind: "clear", left: 50, amount: 0 };    // amount: 0 is nothing, 1 is full rain or snow
 let crashQuiet = 0;               // seconds until another crash can happen
 
 function updateWeather(dt) {
   crashQuiet = Math.max(0, crashQuiet - dt);
-  if ((weather.left -= dt) > 0) return;
+  weather.left -= dt;
+  const want = weather.kind !== "clear" && weather.left > WEATHER_FADE ? 1 : 0;
+  const step = dt / WEATHER_FADE;
+  weather.amount = want > weather.amount ? Math.min(want, weather.amount + step) : Math.max(want, weather.amount - step);
+  if (weather.left > 0) return;
+  weather.amount = 0;
   if (weather.kind === "clear") {
     weather.kind = Math.random() < 0.55 ? "rain" : "snow";
-    weather.left = 30 + Math.random() * 25;
+    weather.left = 50 + Math.random() * 30;
   } else {
     weather.kind = "clear";
     weather.left = 60 + Math.random() * 50;
   }
 }
-function resetWeather() { weather.kind = "clear"; weather.left = 50; crashQuiet = 0; }
+function resetWeather() { weather.kind = "clear"; weather.left = 50; weather.amount = 0; crashQuiet = 0; }
+// trucks slow down little by little as the weather gets worse
+const weatherSpeed = () => 1 - (1 - TRUCK_WEATHER[weather.kind]) * weather.amount;
 
 const nightNow = () => isNight((clockSeconds % DAY_LENGTH) / DAY_LENGTH);
 // crashes only start after you buy the juice factory
@@ -1749,7 +1791,7 @@ function runTruck(key, tasks, dt, reached) {
     if ((wreck.wait += dt) >= FREE_REPAIR) factory[key] = null;
     return;
   }
-  runTasks(tasks, dt * TRUCK_WEATHER[weather.kind]);
+  runTasks(tasks, dt * weatherSpeed());
   if (wreck && factory[key] === wreck && reached(wreck)) {
     wreck.hit = true;
     wreck.price = repairPrice(key);
@@ -1795,9 +1837,11 @@ function drawSmoke(x, y) {
 
 // rain or snow falling outside, drawn inside one window or door
 function drawFalling(x, y, w, h) {
-  if (weather.kind === "clear") return;
+  if (weather.amount <= 0) return;
   const t = performance.now() / 1000, snow = weather.kind === "snow";
-  const count = Math.ceil(w * h / (snow ? 150 : 170));
+  const count = Math.ceil(w * h / (snow ? 150 : 170) * weather.amount);     // more and more drops
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 0.35 + weather.amount);
   for (let i = 0; i < count; i++) {
     const fall = (noise(i + 31) * h + t * (snow ? 14 + noise(i) * 12 : 150 + noise(i) * 60)) % h;
     const sx = Math.floor(x + noise(i * 7 + x + 1) * w + (snow ? Math.sin(t * 2 + i) * 3 : -fall * 0.15));
@@ -1805,11 +1849,13 @@ function drawFalling(x, y, w, h) {
     if (snow) { rect(sx, sy, 2, 2, "#ffffff"); if (i % 5 === 0) rect(sx - 1, sy, 4, 1, "#e8fdff"); }
     else { rect(sx, sy, 1, 3, "#cfe8ff"); rect(sx - 1, sy + 3, 1, 2, "#a8cdf0"); }
   }
-  if (snow) rect(x, y + h - 3, w, 3, "#f4fbff");
+  const deep = Math.round(weather.amount * 3);                              // snow piles up slowly
+  if (snow && deep) rect(x, y + h - deep, w, deep, "#f4fbff");
+  ctx.restore();
 }
 
 function drawWeatherTag() {
-  if (weather.kind === "clear") return;
+  if (weather.amount < 0.05) return;
   const snow = weather.kind === "snow", label = snow ? "SNOW" : "RAIN";
   const left = 5 + textWidth((nightNow() ? "NIGHT " : "DAY ") + daylight().day) + 22 + 4 + (TEST_MODE ? 34 : 0);
   box(left, 31, textWidth(label) + 17, 13, "#262c45");
@@ -2289,7 +2335,7 @@ function drawOutside(x, y, w, h, ground, light) {
   }
 
   if (weather.kind !== "clear") {                    // grey clouds
-    ctx.globalAlpha = 0.45 * (1 - light.dark * 0.6);
+    ctx.globalAlpha = 0.45 * (1 - light.dark * 0.6) * weather.amount;       // clouds come in slowly
     rect(x, y, w, h, "#7c869c");
     ctx.globalAlpha = 1;
   }
@@ -2864,23 +2910,25 @@ function drawSupplyTruck(ox, floor, belt) {
   }
   if (factory.supplyWreck && factory.supplyWreck.hit) drawSmoke(Math.max(8, x + 12), belt - 22);
   // bottles still riding in the truck
+  const gone = factory.unload === null ? [] : UNLOAD_TRIPS.slice(0, bottlePose().picked).map(trip => trip.column);
   for (let i = 0; i < BOTTLES; i++) {
-    if (factory.hasBox || (factory.unload !== null && factory.unload >= i * HOP_GAP)) continue;
+    if (factory.hasBox || gone.includes(i % 5)) continue;
     drawSupply(x + 33 + (i % 5) * 9, belt - (i < 5 ? 16 : 0));
   }
 }
 
-function drawHoppingBottles(ox, belt) {
-  if (factory.unload === null) return;
-  const x = ox - 78 - Math.round(factory.supplyAway * (ox + 14));
-  for (let i = 0; i < BOTTLES; i++) {
-    const u = (factory.unload - i * HOP_GAP) / HOP_TIME;
-    if (u <= 0 || u >= 1) continue;
-    const spot = bottleSpot(i);
-    const fx = x + 33 + (i % 5) * 9, fy = belt - (i < 5 ? 16 : 0);
-    const tx = ox + spot.x, ty = belt + (i < 5 ? -14 : 0);
-    drawSupply(Math.round(fx + (tx - fx) * u), Math.round(fy + (ty - fy) * u - Math.sin(Math.PI * u) * 26));
-  }
+// the unloader hangs from the roof, between the supply truck and the bottle table
+function drawUnloader(ox, belt) {
+  if (factory.id === 3 && !save.mega[0]) return;             // down deep it comes with the mega robot
+  const { top } = layout(), mount = { x: ox - 1, y: belt - 76 };
+  box(mount.x - 3, top + 6, 6, mount.y - top - 14, "#8d99ae");
+  box(mount.x - 11, mount.y - 11, 23, 5, "#535d70");
+  const busy = factory.unload !== null;
+  const pose = busy ? bottlePose() : null;
+  const at = busy ? pose.hand : { x: UNLOAD_REST.x, y: UNLOAD_REST.y + Math.round(Math.sin(performance.now() / 420)) };
+  const hand = { x: ox + at.x, y: belt + at.y };
+  drawUnloadArm(mount, hand, factory.id === 3 ? "#d6a520" : "#d6509a", 3);
+  if (busy && pose.carrying) for (const dx of [-5, 5]) drawSupply(Math.round(hand.x) + dx, Math.round(hand.y) + 17);
 }
 
 function drawWaitingTable(ox, floor, belt) {
@@ -3019,7 +3067,7 @@ function drawPlay() {
   if (isPaper(view)) {
     ctx.drawImage(roomLayer, 0, 0);
     drawPaperScreen();
-    drawStairs(0, H - 62);
+    drawStairs(0, 62);                     // high up, because the wood truck parks below
     drawHud(daylight(), 0);
     return;
   }
@@ -3066,7 +3114,7 @@ function drawPlay() {
   drawBottleTable(ox, belt);
   if (factory.main) drawRobot(factory.main, false, "hand");
   factory.helpers.forEach((bot, i) => { if (bot && specs()[i].back) drawRobot(bot, false, "hand"); });
-  drawHoppingBottles(ox, belt);
+  drawUnloader(ox, belt);
   if (!fruity) drawColdTheme(ox, floor, belt);   // snow stays behind the front robots
   // the front robots are drawn last, so they are clearly in front
   factory.helpers.forEach((bot, i) => { if (bot && !specs()[i].back) drawRobot(bot, false); });
@@ -3798,7 +3846,7 @@ function updateMeat(dt) {
     runTasks(row.arm, dt * (factory.id === 5 ? 1.4 : 1));
     if (row.tray === 0 && isIdle(row.arm)) {                 // a cart brings more raw meat
       row.restock += dt;
-      if (row.restock >= 2) { row.tray = TRAY_SIZE; row.meat = bestMeat(); row.restock = 0; noise2("thud"); }
+      if (row.restock >= RESTOCK_TIME) { row.tray = TRAY_SIZE; row.meat = bestMeat(); row.restock = 0; noise2("thud"); }
     }
     const clickRow = factory.id === 4 && i === 0;            // your own robot: click it
     if (row.queued > 0) {
@@ -3882,6 +3930,34 @@ function buyMeatFactory() {
   sfx("buy");
   goToFactory(4);
   say("MEAT FACTORY BOUGHT!");
+}
+
+// The cart rolls in (0.8 seconds), then a small arm moves the meat onto the tray, two pieces at a time.
+const CART_TIME = 0.8, RESTOCK_TIME = 2.9;
+const MEAT_REST = { x: -8, y: -24 };
+const MEAT_TRIPS = [0, 1].map(n => ({ from: { x: -21, y: -16 - (1 - n) * 7 }, to: { x: 23, y: -12 - n * 7 } }));
+const meatPose = row => unloadPose(Math.max(0, row.restock - CART_TIME) / (RESTOCK_TIME - CART_TIME), MEAT_REST, MEAT_TRIPS);
+
+function drawMeatPair(x, bottom, kind) { for (const dx of [-7, 7]) drawMeatPiece(x + dx, bottom, kind); }
+
+function drawMeatUnloader(x0, belt, row) {
+  const busy = row.tray === 0 && row.restock > 0;
+  const pose = busy ? meatPose(row) : null;
+  if (busy) {
+    if (pose.placed) for (let k = 0; k < pose.placed * 2; k++) drawMeatPiece(x0 + 16 + (k % 2) * 15, belt - (k > 1 ? 7 : 0), bestMeat());
+    const cx = x0 - 52 + Math.round(Math.min(1, row.restock / CART_TIME) * 20);
+    box(cx, belt - 4, 22, 6, "#e9eef5");
+    if (row.restock < CART_TIME) for (let n = 0; n < 2; n++) drawMeatPair(cx + 11, belt - 4 - n * 7, bestMeat());
+    else for (let n = 0; n < 2 - pose.picked; n++) drawMeatPair(cx + 11, belt - 4 - n * 7, bestMeat());
+    for (const wheel of [4, 18]) disc(cx + wheel, belt + 4, 2, INK);
+  }
+  const mount = { x: x0 - 3, y: belt - 8 };
+  box(mount.x - 2, mount.y, 5, 14, "#8d99ae");
+  box(mount.x - 6, belt + 6, 13, 4, "#535d70");
+  const at = busy ? pose.hand : MEAT_REST;
+  const hand = { x: x0 + at.x, y: belt + at.y };
+  drawUnloadArm(mount, hand, "#d6509a", 2);
+  if (busy && pose.carrying) drawMeatPair(Math.round(hand.x), Math.round(hand.y) + 12, bestMeat());
 }
 
 // ---- drawing ----------------------------------------------------------------
@@ -4111,12 +4187,7 @@ function drawMeatRows() {
     box(x0 + 12, belt + 3, 3, 7, "#6e4434");
     box(x0 + 33, belt + 3, 3, 7, "#6e4434");
     for (let k = 0; k < row.tray; k++) drawMeatPiece(x0 + 16 + (k % 2) * 15, belt - (k > 1 ? 7 : 0), row.meat);
-    if (row.tray === 0 && row.restock > 0) {
-      const cx = x0 - 26 + Math.round(Math.min(1, row.restock / 1.6) * 40);
-      box(cx, belt - 12, 20, 9, "#e9eef5");
-      drawMeatPiece(cx + 10, belt - 4, bestMeat());
-      for (const w of [3, 16]) disc(cx + w, belt - 1, 2, INK);
-    }
+    drawMeatUnloader(x0, belt, row);
     // furnace and robot, or the places to buy them
     if (own[i].f) drawFurnace(x0 + 72, belt, row, level);
     const mine = factory.id === 4 && i === 0;
@@ -4244,11 +4315,18 @@ function orderWood(rows) {
   const t = factory.supply;
   addStep(t, 1.4, u => { factory.supplyAway = 1 - smooth(u); }, () => noise2("horn"),
     () => { factory.supplyLeaving = false; factory.unloadRows = rows; planCrash("supplyWreck", {}); });
-  addStep(t, 1.0, u => { factory.unload = u; }, () => {
+  addStep(t, 1.4 * rows.length, u => {
+    factory.unload = u;
+    const pose = woodPose();
+    while (factory.logsPlaced < pose.placed) {                 // two more logs on that rack
+      const row = factory.rows[woodTrips()[factory.logsPlaced++].row];
+      row.logs = Math.min(LOG_RACK, row.logs + 2);
+      noise2("thud");
+    }
+  }, () => {
     factory.unload = null;
     for (const i of rows) factory.rows[i].logs = LOG_RACK;
-    noise2("thud");
-  });
+  }, () => { factory.logsPlaced = 0; });
   addStep(t, 1.1, u => { factory.supplyAway = u * u; }, null, () => { factory.supplyLeaving = true; });
 }
 
@@ -4509,22 +4587,41 @@ function drawPaperRows() {
     buyPad("paperwrap", x0 + 164, place.belt(0) - 34, 54, 23, PAPER_WRAPPER.title, PAPER_WRAPPER.price[factory.id], buyPaperWrapper);
 }
 
-// the wood truck drives in from the left, and the logs jump onto the racks
+// Two trips for every rack, two logs each time. Positions are on the screen.
+const woodMount = () => ({ x: paperPlace().x0 - 8, y: paperPlace().belt(0) + 14 });
+const woodRest = () => ({ x: woodMount().x - 6, y: woodMount().y + 22 });
+function woodTrips() {
+  const place = paperPlace(), x0 = place.x0, bed = place.truckFloor - 20;
+  return factory.unloadRows.flatMap(i => [0, 1].map(level => ({ row: i,
+    from: { x: x0 - 24, y: bed - 18 }, to: { x: x0 + 23, y: place.belt(i) - 12 - level * 7 } })));
+}
+const woodPose = () => unloadPose(factory.unload, woodRest(), woodTrips());
+
+function drawWoodUnloader() {
+  const mount = woodMount();
+  box(mount.x - 3, 31, 6, mount.y - 31, "#8d99ae");           // it hangs from the roof
+  box(mount.x - 10, mount.y - 10, 21, 4, "#535d70");
+  const pose = factory.unload === null ? null : woodPose();
+  const hand = pose ? pose.hand : woodRest();
+  drawUnloadArm(mount, hand, "#d6509a", 3);
+  if (pose && pose.carrying) for (const dy of [10, 17]) drawLog(Math.round(hand.x), Math.round(hand.y) + dy);
+}
+
+// the wood truck drives in from the left
 function drawWoodTruck() {
   if (factory.supplyAway >= 1) return;
   const place = paperPlace(), x0 = place.x0, floorY = place.truckFloor, bed = floorY - 20;
-  const stop = x0 + 28, x = Math.round(stop - factory.supplyAway * (stop + 80));
+  const stop = x0 - 76, x = Math.round(stop - factory.supplyAway * (stop + 80));
   ctx.save();
   ctx.translate(x * 2 + 75, 0);
   ctx.scale(-1, 1);
   drawTruck({ cargo: [], door: 0, meters: factory.supplyAway * 300, way: factory.supplyLeaving ? "going" : "shop" }, x, floorY, bed);
   ctx.restore();
-  if (!factory.supplyLeaving && factory.unload === null) for (let k = 0; k < 6; k++) drawLog(x + 35 + (k % 3) * 14, bed - (k > 2 ? 8 : 1));
-  if (factory.supplyWreck && factory.supplyWreck.hit) drawSmoke(Math.max(8, x + 12), bed - 22);
-  if (factory.unload !== null) for (const i of factory.unloadRows) {
-    const u = factory.unload, fx = x + 50, fy = bed - 6, tx = x0 + 24, ty = place.belt(i) - 4;
-    drawLog(Math.round(fx + (tx - fx) * u), Math.round(fy + (ty - fy) * u - Math.sin(Math.PI * u) * 24));
+  if (!factory.supplyLeaving) {
+    const left = factory.unload === null ? 6 : Math.ceil(6 * (1 - woodPose().picked / woodTrips().length));
+    for (let k = 0; k < left; k++) drawLog(x + 35 + (k % 3) * 14, bed - (k > 2 ? 8 : 1));
   }
+  if (factory.supplyWreck && factory.supplyWreck.hit) drawSmoke(Math.max(8, x + 12), bed - 22);
 }
 
 // dry trucks have a fan on the roof; warm trucks also have a heater with rising warm air
@@ -4611,6 +4708,7 @@ function drawPaperScreen() {
   drawPaperRows();
   factory.ready.slice(0, 4).forEach((pack, k) => drawPaperPack(x0 + 217, bed - 8 - k * 12, pack));
   drawWoodTruck();
+  drawWoodUnloader();
 
   const mx = Math.min(x0 + 222, W - 82);
   drawMeter(factory, mx, 45);
