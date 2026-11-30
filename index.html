@@ -62,9 +62,10 @@ function readSave() {
 const save = { name: "", animations: true, music: true, volume: "MID", money: 0, helpers: [false, false], upgrader: false, up: {},
   base: [false, false, false, false, false], tutorial: false, sounds: true, lang: "en",
   juice: false, juiceTold: false, juiceBots: [false, false], mega: [false], jbase: [false, false, false, false, false],
-  meat: false, meatTold: false, meatRows: null, meatBaseRows: null };
+  meat: false, meatTold: false, meatRows: null, meatBaseRows: null,
+  paper: false, paperTold: false, paperRows: null, paperBaseRows: null };
 
-let savedMeat = [];
+let savedMeat = [], savedPaper = [];
 function loadSave() {
   try {
     const data = readSave();
@@ -83,6 +84,9 @@ function loadSave() {
     save.meat = data.meat === true;
     save.meatTold = data.meatTold === true;
     savedMeat = [data.meatRows, data.meatBaseRows];
+    save.paper = data.paper === true;
+    save.paperTold = data.paperTold === true;
+    savedPaper = [data.paperRows, data.paperBaseRows];
     save.juiceTold = data.juiceTold === true;
     if (["en", "ko", "ja", "zh"].includes(data.lang)) save.lang = data.lang;
     document.documentElement.lang = save.lang;
@@ -216,6 +220,52 @@ const WORDS = {
   "BETTER COOLING": ["강한 냉각", "強力な冷却", "强力冷却"],
   "MEGA FREEZER": ["메가 냉동고", "メガ冷凍庫", "超级冷冻机"],
   "BETTER AI": ["똑똑한 AI", "かしこいAI", "聪明的AI"],
+  "DRIVER": ["운전사", "運転手", "司机"],
+  "PAPER FARM": ["종이 공장", "紙の工場", "造纸厂"],
+  "PAPER BASEMENT": ["종이 지하실", "紙の地下室", "纸张地下室"],
+  "WOOD INTO PAPER": ["나무로 종이를", "木から紙を作る", "把木头变成纸"],
+  "EXPENSIVE PAPER": ["비싼 종이", "高い紙", "昂贵的纸"],
+  "PAPER MAKER": ["종이 기계", "製紙マシン", "造纸机"],
+  "BETTER MAKER": ["좋은 기계", "良いマシン", "好机器"],
+  "SUPER MAKER": ["슈퍼 기계", "すごいマシン", "超级机器"],
+  "WOOD": ["나무", "木材", "木头"],
+  "GOOD WOOD": ["좋은 나무", "良い木", "好木头"],
+  "BEST WOOD": ["최고의 나무", "最高の木", "最好的木头"],
+  "PAPER": ["종이", "紙", "纸"],
+  "PHOTO PAPER": ["사진 종이", "写真用紙", "照片纸"],
+  "ART PAPER": ["미술 종이", "画用紙", "美术纸"],
+  "GOLD PAPER": ["금색 종이", "金の紙", "金纸"],
+  "PLAIN PAPER": ["보통 종이", "ふつうの紙", "普通纸"],
+  "NOTE PAPER": ["노트 종이", "ノート用紙", "笔记纸"],
+  "DRY TRUCK": ["제습 트럭", "除湿トラック", "除湿卡车"],
+  "WARM TRUCK": ["따뜻한 트럭", "温かいトラック", "保温卡车"],
+  "MAKER": ["기계", "マシン", "机器"],
+  "PAPER WRAPPER": ["종이 포장기", "紙の包装機", "纸张包装机"],
+  "NEW PAPER ROBOT!": ["새 종이 로봇!", "新しい紙ロボ!", "新的造纸机器人!"],
+  "NEW PAPER MAKER!": ["새 종이 기계!", "新しい製紙マシン!", "新的造纸机!"],
+  "PAPER FARM BOUGHT!": ["종이 공장을 샀어요!", "紙の工場を買ったよ!", "买到了造纸厂!"],
+  "BUY THE MEAT FACTORY FIRST": ["고기 공장을 먼저 사요", "先にお肉工場を買おう", "先买肉类工厂"],
+  "MAKES PAPER\nFASTER": ["종이를 더\n빨리 만들어요", "紙を速く\n作れるよ", "造纸\n更快"],
+  "MAKES PAPER\nVERY FAST": ["종이를 아주\n빨리 만들어요", "紙をとても\n速く作るよ", "造纸\n超级快"],
+  "EACH PACK\nSELLS FOR $450": ["한 묶음이\n$450에 팔려요", "1束が\n$450で売れる", "每包\n卖 $450"],
+  "EACH PACK\nSELLS FOR $650": ["한 묶음이\n$650에 팔려요", "1束が\n$650で売れる", "每包\n卖 $650"],
+  "EACH PACK\nSELLS FOR $900": ["한 묶음이\n$900에 팔려요", "1束が\n$900で売れる", "每包\n卖 $900"],
+  "EACH PACK\nSELLS FOR $1300": ["한 묶음이\n$1300에 팔려요", "1束が\n$1300で売れる", "每包\n卖 $1300"],
+  "EACH PACK\nSELLS FOR $1900": ["한 묶음이\n$1900에 팔려요", "1束が\n$1900で売れる", "每包\n卖 $1900"],
+  "PACKS RIDE TWICE\nAS FAST": ["묶음이 2배\n빨리 움직여요", "束が2倍の\n速さで進むよ", "纸包移动\n快一倍"],
+  "DRY AIR:\n+10% PER PACK": ["뽀송한 공기:\n묶음마다 +10%", "かわいた空気:\n1束 +10%", "干燥空气:\n每包 +10%"],
+  "WARM AND DRY:\n+25% PER PACK": ["따뜻하고 뽀송:\n묶음마다 +25%", "温かくてかわく:\n1束 +25%", "温暖干燥:\n每包 +25%"],
+  "YOU CAN NOW BUY THE": ["이제 살 수 있어요", "今なら買えるよ", "现在可以购买"],
+  "PAPER FARM FOR $12000!": ["종이 공장 $12000!", "紙の工場 $12000!", "造纸厂 $12000!"],
+  "1. A TRUCK BRINGS WOOD.": ["1. 트럭이 나무를 가져와요.", "1. トラックが木を運ぶ。", "1. 卡车运来木头。"],
+  "3. ONE LOG: 10-20 SHEETS.": ["3. 나무 하나: 종이 10-20장.", "3. 丸太1本: 紙10-20枚。", "3. 一根木头: 10-20张纸。"],
+  "4. 50 SHEETS MAKE A PACK.": ["4. 50장이면 한 묶음.", "4. 50枚で1束。", "4. 50张纸是一包。"],
+  "AI DRIVER": ["AI 운전사", "AI運転手", "AI司机"],
+  "AN AI DRIVES.\nBETTER AI HELPS IT": ["AI가 운전해요.\n똑똑한 AI가 도와줘요", "AIが運転するよ。\nかしこいAIで速くなる", "AI来开车。\n聪明的AI让它更快"],
+  "RAIN": ["비", "雨", "下雨"],
+  "SNOW": ["눈", "雪", "下雪"],
+  "CRASH!": ["사고!", "事故!", "车祸!"],
+  "REPAIRED!": ["수리 끝!", "修理できた!", "修好了!"],
   "ELEVATOR": ["엘리베이터", "エレベーター", "电梯"],
   "FIRST BUY": ["먼저 사세요:", "先に買ってね:", "请先购买:"],
   "POINT AT ONE TO\nSEE WHAT IT DOES": ["하나를 가리키면\n설명이 나와요", "マウスを乗せると\n説明が出るよ", "指向一项,\n就能看说明"],
@@ -345,6 +395,10 @@ const WORDS = {
 
 // Sentences with a number or a name inside. {1} and {2} are filled in from the English text.
 const PATTERNS = [
+  [/^CRASH: (.*)$/, ["{1} 트럭 사고!", "{1}でトラック事故!", "{1}卡车出事了!"]],
+  [/^CRASH! (\d+)S$/, ["사고! {1}초", "事故! {1}秒", "车祸! {1}秒"]],
+  [/^REPAIR \$(\d+)$/, ["수리 ${1}", "修理 ${1}", "修理 ${1}"]],
+  [/^FIX SUPPLY \$(\d+)$/, ["공급 트럭 수리 ${1}", "補給車の修理 ${1}", "修补给车 ${1}"]],
   [/^HI, (.*)!$/, ["반가워요, {1}!", "やあ、{1}!", "你好,{1}!"]],
   [/^PLAYING (\S+) OF (\S+)$/, ["재생 중 {1} / {2}", "再生中 {1} / {2}", "播放中 {1} / {2}"]],
   [/^QUESTION (\d) OF 3$/, ["질문 {1} / 3", "しつもん {1} / 3", "问题 {1} / 3"]],
@@ -1116,6 +1170,9 @@ function resetProgress() {
   save.meat = save.meatTold = false;
   save.meatRows = freshRows();
   save.meatBaseRows = freshBaseRows();
+  save.paper = save.paperTold = false;
+  save.paperRows = freshPaperRows();
+  save.paperBaseRows = freshPaperBaseRows();
   tabOpen = false;
   offerShowing = null;
   floors = Array.from({ length: FLOOR_COUNT }, (_, id) => newFloor(id));
@@ -1126,6 +1183,8 @@ function resetProgress() {
   tutorStep = 0;
   clockSeconds = 20;
   wasNight = false;
+  resetWeather();
+  lastSecret = -1;
   writeSave();
 }
 
@@ -1186,8 +1245,10 @@ const SHOP = [
   { title: "WATER SUPPLY", color: "#4fb8c9", items: [
     { id: "clean", name: "CLEANER WATER", price: 20, info: ["CLEAR WATER:", "+$5 PER BOX"] },
     { id: "cool", name: "COOL SUPPLY", price: 35, info: ["ICE COLD WATER:", "+$5 PER BOX"] }] },
-  { title: "TRUCK", color: "#d6453a", items: [
+  { title: "DRIVER", color: "#c9a0ff", items: [
     { id: "driver", name: "FASTER DRIVER", price: 20, info: ["QUICKER TRIPS TO", "THE SHOP"] },
+    { id: "aiDriver", name: "AI DRIVER", price: 150, info: ["AN AI DRIVES.", "BETTER AI HELPS IT"] }] },
+  { title: "TRUCK", color: "#d6453a", items: [
     { id: "capacity", name: "BIG CAPACITY", price: 35, info: ["TRUCK HOLDS UP", "TO 3 BOXES"] },
     { id: "icyTruck", name: "ICY TRUCK", price: 50, info: ["ICE TRUCK:", "+$5 PER BOX"] }] }
 ];
@@ -1212,8 +1273,10 @@ const BASEMENT_SHOP = [
   { title: "WATER SUPPLY", color: "#4fb8c9", items: [
     item("b_clean", "CLEANER WATER", 20, ["CLEAR WATER:", "+$5 PER BOX"]),
     item("b_cool", "COOL SUPPLY", 35, ["ICE COLD WATER:", "+$5 PER BOX"])] },
-  { title: "TRUCK", color: "#d6453a", items: [
+  { title: "DRIVER", color: "#c9a0ff", items: [
     item("b_driver", "FASTER DRIVER", 20, ["QUICKER TRIPS TO", "THE SHOP"]),
+    item("b_aiDriver", "AI DRIVER", 150, ["AN AI DRIVES.", "BETTER AI HELPS IT"])] },
+  { title: "TRUCK", color: "#d6453a", items: [
     item("b_capacity", "BIG CAPACITY", 35, ["TRUCK HOLDS UP", "TO 3 BOXES"]),
     item("b_icyTruck", "ICY TRUCK", 50, ["ICE TRUCK:", "+$5 PER BOX"])] }
 ];
@@ -1243,7 +1306,35 @@ const JBASE_SHOP = [
     item("jb_mango", "GET MANGO", 700, ["MANGO JUICE", "SELLS FOR $32"]),
     item("jb_watermelon", "GET WATERMELON", 900, ["MELON JUICE", "SELLS FOR $40"])] }
 ];
-const FLOOR_PREFIX = ["", "b_", "", "d_", "m_", "mb_", "jb_"];
+// The paper farm (floor 7) and its basement (floor 8).
+const driverGroup = (p, prices) => ({ title: "DRIVER", color: "#c9a0ff", items: [
+  item(p + "driver", "FASTER DRIVER", prices[0], ["QUICKER TRIPS TO", "THE SHOP"]),
+  item(p + "aiDriver", "AI DRIVER", prices[1], ["AN AI DRIVES.", "BETTER AI HELPS IT"])] });
+const warmGroup = (p, prices) => ({ title: "TRUCK", color: "#d6453a", items: [
+  item(p + "dryTruck", "DRY TRUCK", prices[0], ["DRY AIR:", "+10% PER PACK"]),
+  item(p + "warmTruck", "WARM TRUCK", prices[1], ["WARM AND DRY:", "+25% PER PACK"])] });
+const makerGroup = (p, prices) => ({ title: "PAPER MAKER", color: "#8ee06a", items: [
+  item(p + "maker1", "BETTER MAKER", prices[0], ["MAKES PAPER", "FASTER"]),
+  item(p + "maker2", "SUPER MAKER", prices[1], ["MAKES PAPER", "VERY FAST"])] });
+const paperBelt = (p, price) => ({ title: "CONVEYOR", color: "#c5ccd8", items: [
+  item(p + "conveyor", "FAST CONVEYOR", price, ["PACKS RIDE TWICE", "AS FAST"])] });
+const PAPER_SHOP = [
+  makerGroup("p_", [5000, 9000]),
+  { title: "WOOD", color: "#c98b4a", items: [
+    item("p_wood1", "GOOD WOOD", 4000, ["EACH PACK", "SELLS FOR $450"]),
+    item("p_wood2", "BEST WOOD", 8000, ["EACH PACK", "SELLS FOR $650"])] },
+  { title: "ROBOTS", color: "#e8872e", items: [item("p_auto", "AUTO CLICK", 5000, ["ORANGE ROBOT WORKS", "BY ITSELF"])] },
+  paperBelt("p_", 2000), driverGroup("p_", [1500, 4000]), warmGroup("p_", [3000, 7000])
+];
+const PAPER_BASE_SHOP = [
+  makerGroup("pb_", [8000, 15000]),
+  { title: "PAPER", color: "#ffd75e", items: [
+    item("pb_photo", "PHOTO PAPER", 10000, ["EACH PACK", "SELLS FOR $900"]),
+    item("pb_art", "ART PAPER", 18000, ["EACH PACK", "SELLS FOR $1300"]),
+    item("pb_gold", "GOLD PAPER", 30000, ["EACH PACK", "SELLS FOR $1900"])] },
+  paperBelt("pb_", 4000), driverGroup("pb_", [3000, 8000]), warmGroup("pb_", [6000, 14000])
+];
+const FLOOR_PREFIX = ["", "b_", "", "d_", "m_", "mb_", "jb_", "p_", "pb_"];
 // has this floor bought it? has("clean") looks for this floor's own cleaner water
 const has = key => !!save.up[FLOOR_PREFIX[factory.id] + key];
 
@@ -1251,22 +1342,25 @@ const has = key => !!save.up[FLOOR_PREFIX[factory.id] + key];
 const shopPages = () => [
   [SHOP.slice(0, 3), SHOP.slice(3)], [BASEMENT_SHOP.slice(0, 3), BASEMENT_SHOP.slice(3)], [JUICE_SHOP], [DEEP_SHOP.slice(0, 1), DEEP_SHOP.slice(1)],
   [MEAT_SHOP.slice(0, 2), MEAT_SHOP.slice(2)], [MEAT_BASE_SHOP.slice(0, 2), MEAT_BASE_SHOP.slice(2)],
-  [JBASE_SHOP]
+  [JBASE_SHOP],
+  [PAPER_SHOP.slice(0, 3), PAPER_SHOP.slice(3)], [PAPER_BASE_SHOP.slice(0, 3), PAPER_BASE_SHOP.slice(3)]
 ][factory.id];
 // Two more basement robots hang from the ceiling. Each one is bought by itself.
 const CEILING_BOTS = [
   { id: "ice", pad: "icebot", title: "ICE", name: "ICE ROBOT", price: 200, at: 155 },
   { id: "deluxe", pad: "wrapbot", title: "WRAP", name: "WRAP ROBOT", price: 300, at: 196 }
 ];
-const upgradeIds = () => SHOP.concat(JUICE_SHOP, DEEP_SHOP, BASEMENT_SHOP, MEAT_SHOP, MEAT_BASE_SHOP, JBASE_SHOP).flatMap(group => group.items.map(item => item.id))
-  .concat(CEILING_BOTS.map(bot => bot.id), "packer", "m_wrapper");
+const upgradeIds = () => SHOP.concat(JUICE_SHOP, DEEP_SHOP, BASEMENT_SHOP, MEAT_SHOP, MEAT_BASE_SHOP, JBASE_SHOP, PAPER_SHOP, PAPER_BASE_SHOP).flatMap(group => group.items.map(item => item.id))
+  .concat(CEILING_BOTS.map(bot => bot.id), "packer", "m_wrapper", "p_wrapper", "pb_wrapper");
 
 const gripOf = bot => bot.spec.mega ? MEGA_GRIP : factory.id === 1 && has("helpGrip") ? 3 : factory.id > 0 || (bot === factory.main ? save.up.clickGrip : save.up.helpGrip) ? 2 : 1;
 const isJuice = id => id === 2 || id === 3 || id === 6;
 const juicing = () => isJuice(factory.id);
-const truckRoom = () => isMeat(factory.id) ? MEAT_TRUCK_ROOM : juicing() ? JUICE_TRUCK_ROOM : has("capacity") ? 3 : 1;
-const goTime = () => juicing() ? 2.5 : has("driver") ? 3 : GO_TIME;
-const backTime = () => juicing() ? 1.8 : has("driver") ? 2.2 : BACK_TIME;
+const truckRoom = () => isMeat(factory.id) ? MEAT_TRUCK_ROOM : isPaper(factory.id) ? PAPER_TRUCK_ROOM : juicing() ? JUICE_TRUCK_ROOM : has("capacity") ? 3 : 1;
+// The AI driver is the second driver upgrade. Better AI (in the deep basement) makes it faster still.
+const driverTime = (normal, fast, ai, best) => has("aiDriver") ? (save.up.ai ? best : ai) : has("driver") ? fast : normal;
+const goTime = () => juicing() ? 2.5 : driverTime(GO_TIME, 3, 2.2, 1.5);
+const backTime = () => juicing() ? 1.8 : driverTime(BACK_TIME, 2.2, 1.6, 1.1);
 const payFor = pkg => pkg.kind === "juice" ? juicePay(pkg)
   : PAY + BONUS * [pkg.wrapped, pkg.clean, pkg.cool, has("icyTruck")].filter(Boolean).length +
     (pkg.iced ? 10 : 0) + (pkg.deluxe ? 20 : 0) + (pkg.cooled ? 10 : 0) + (pkg.frozen ? 25 : 0);
@@ -1323,7 +1417,7 @@ const DEEP_SHOP = [
     { id: "d_watermelon", name: "GET WATERMELON", price: 2100, info: ["MELON JUICE", "SELLS FOR $40"] }] }
 ];
 
-const under = id => id === 1 || id === 3 || id === 5 || id === 6;     // the floors below the ground
+const under = id => id === 1 || id === 3 || id === 5 || id === 6 || id === 8;     // the floors below the ground
 const MEAT_PRICE = 5000;                       // price of the meat factory
 
 // What is different between the two floors.
@@ -1385,6 +1479,7 @@ const newBot = spec => ({ spec, arm: newTasks(), hand: { ...spec.home }, carry: 
 
 function newFloor(id) {
   if (isMeat(id)) return newMeatFloor(id);
+  if (isPaper(id)) return newPaperFloor(id);
   return {
     id,
     main: under(id) ? null : newBot(MAIN_BOT),  // the robot you click (not in the basements)
@@ -1418,13 +1513,13 @@ function newFloor(id) {
 }
 
 let floors = [];           // filled in when the game starts
-const FLOOR_COUNT = 7;
+const FLOOR_COUNT = 9;
 let factory = { id: 0 };   // the floor being worked on right now
 let view = 0;              // the floor you are looking at
 let note = null;           // a short message such as "NEED $20 MORE"
 const say = text => { note = { text, age: 0 }; };
-const specs = () => [HELPERS, BASE_BOTS, JUICE_BOTS, MEGA_BOTS, [], [], JBASE_BOTS][factory.id];
-const owned = () => [save.helpers, save.base, save.juiceBots, save.mega, [], [], save.jbase][factory.id];
+const specs = () => [HELPERS, BASE_BOTS, JUICE_BOTS, MEGA_BOTS, [], [], JBASE_BOTS, [], []][factory.id];
+const owned = () => [save.helpers, save.base, save.juiceBots, save.mega, [], [], save.jbase, [], []][factory.id];
 
 // sounds of the machines are only heard on the floor you are looking at
 function noise2(name) {
@@ -1522,7 +1617,7 @@ const UNLOAD_TIME = HOP_GAP * (BOTTLES - 1) + HOP_TIME;
 
 function orderBottles() {
   const t = factory.supply;
-  addStep(t, 1.2, u => { factory.supplyAway = 1 - smooth(u); }, () => noise2("horn"), () => { factory.supplyLeaving = false; });
+  addStep(t, 1.2, u => { factory.supplyAway = 1 - smooth(u); }, () => noise2("horn"), () => { factory.supplyLeaving = false; planCrash("supplyWreck", {}); });
   addStep(t, UNLOAD_TIME, u => {
     const before = Math.floor((factory.unload || 0) / HOP_GAP);
     factory.unload = u * UNLOAD_TIME;
@@ -1590,7 +1685,7 @@ function truckCheck(dt) {
 
 function sendTruck() {
   const t = factory.drive;
-  addStep(t, 0.45, u => { factory.door = u; }, null, () => noise2("door"));
+  addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
   const go = goTime(), back = backTime();
   addStep(t, go, u => { factory.meters = TRIP * u; }, () => {
     const amount = factory.cargo.reduce((sum, pkg) => sum + payFor(pkg), 0);   // paid when the truck arrives
@@ -1605,12 +1700,131 @@ function sendTruck() {
   addStep(t, 0.35, u => { factory.door = 1 - u; }, null, () => { factory.way = "here"; });
 }
 
+// ---------------------------------------------------------------- Weather and truck crashes
+const TRUCK_WEATHER = { clear: 1, rain: 0.7, snow: 0.45 };    // how fast trucks drive: snow is the slowest
+const CRASH_CHANCE = { day: 0.03, night: 0.09 };              // for each trip: more crashes at night
+const CRASH_GAP = { day: 50, night: 25 };                     // quiet seconds after a crash
+const REPAIR_PRICE = 100;                                     // plus the same again for each truck upgrade
+const FREE_REPAIR = 45;           // after this many seconds it is fixed for free, so you can never get stuck
+const weather = { kind: "clear", left: 50 };
+let crashQuiet = 0;               // seconds until another crash can happen
+
+function updateWeather(dt) {
+  crashQuiet = Math.max(0, crashQuiet - dt);
+  if ((weather.left -= dt) > 0) return;
+  if (weather.kind === "clear") {
+    weather.kind = Math.random() < 0.55 ? "rain" : "snow";
+    weather.left = 30 + Math.random() * 25;
+  } else {
+    weather.kind = "clear";
+    weather.left = 60 + Math.random() * 50;
+  }
+}
+function resetWeather() { weather.kind = "clear"; weather.left = 50; crashQuiet = 0; }
+
+const nightNow = () => isNight((clockSeconds % DAY_LENGTH) / DAY_LENGTH);
+// crashes only start after you buy the juice factory
+const willCrash = () => save.juice && crashQuiet <= 0 && Math.random() < CRASH_CHANCE[nightNow() ? "night" : "day"];
+
+// the better the truck, the more it costs to repair
+const TRUCK_PARTS = ["driver", "aiDriver", "capacity", "icyTruck", "dryTruck", "warmTruck"];
+function repairPrice(key) {
+  const upgrades = key === "supplyWreck" ? (has("cool") && !juicing() ? 1 : 0)
+    : TRUCK_PARTS.filter(has).length + (factory.id === 2 && save.up.icyDelivery ? 1 : 0);
+  return REPAIR_PRICE * (1 + upgrades);
+}
+
+// called when a trip starts: decides if this trip will end in a crash on the way
+function planCrash(key, plan) {
+  factory[key] = null;
+  if (!willCrash()) return;
+  factory[key] = { ...plan, hit: false, wait: 0 };
+  crashQuiet = CRASH_GAP[nightNow() ? "night" : "day"];
+}
+
+// moves a truck, unless it has crashed. reached() says if it got to the crash place.
+function runTruck(key, tasks, dt, reached) {
+  const wreck = factory[key];
+  if (wreck && wreck.hit) {
+    if ((wreck.wait += dt) >= FREE_REPAIR) factory[key] = null;
+    return;
+  }
+  runTasks(tasks, dt * TRUCK_WEATHER[weather.kind]);
+  if (wreck && factory[key] === wreck && reached(wreck)) {
+    wreck.hit = true;
+    wreck.price = repairPrice(key);
+    if (screen === "play") { say("CRASH: " + PLACES[factory.id].name); sfx("crash"); }
+  }
+}
+const deliveryReached = wreck => factory.way === wreck.way &&
+  (wreck.way === "going" ? factory.meters >= wreck.at : factory.meters <= wreck.at);
+const supplyReached = () => !factory.supplyLeaving && factory.supplyAway > 0 && factory.supplyAway <= 0.25;
+const planDelivery = () => planCrash("wreck", { way: Math.random() < 0.5 ? "going" : "back", at: TRIP * (0.3 + Math.random() * 0.4) });
+const runDelivery = dt => runTruck("wreck", factory.drive, dt, deliveryReached);
+
+function repairTruck(key) {
+  const wreck = factory[key];
+  if (!wreck || !wreck.hit || !spend(wreck.price)) return;
+  factory[key] = null;
+  say("REPAIRED!");
+  sfx("buy");
+}
+
+function drawRepairButtons(x, y) {
+  const main = factory.wreck, supply = factory.supplyWreck;
+  if (main && main.hit) {
+    const label = "REPAIR $" + main.price, w = Math.max(80, textWidth(label) + 8);
+    button("repair", label, y, save.money >= main.price ? "red" : "gray", () => repairTruck("wreck"), w, 15, Math.min(x, W - w - 3));
+  }
+  if (supply && supply.hit) {
+    const label = "FIX SUPPLY $" + supply.price;
+    button("repairsupply", label, 47, save.money >= supply.price ? "red" : "gray", () => repairTruck("supplyWreck"),
+      textWidth(label) + 8, 14, 5);
+  }
+}
+
+function drawSmoke(x, y) {
+  const t = performance.now() / 500;
+  for (let i = 0; i < 4; i++) {
+    const u = (t + i / 4) % 1;
+    ctx.globalAlpha = 0.75 * (1 - u);
+    disc(Math.round(x + Math.sin(i * 2 + u * 4) * 3), Math.round(y - u * 22), 2 + Math.round(u * 4), i % 2 ? "#6a6478" : "#a9a4b8");
+  }
+  ctx.globalAlpha = 1;
+}
+
+// rain or snow falling outside, drawn inside one window or door
+function drawFalling(x, y, w, h) {
+  if (weather.kind === "clear") return;
+  const t = performance.now() / 1000, snow = weather.kind === "snow";
+  const count = Math.ceil(w * h / (snow ? 150 : 170));
+  for (let i = 0; i < count; i++) {
+    const fall = (noise(i + 31) * h + t * (snow ? 14 + noise(i) * 12 : 150 + noise(i) * 60)) % h;
+    const sx = Math.floor(x + noise(i * 7 + x + 1) * w + (snow ? Math.sin(t * 2 + i) * 3 : -fall * 0.15));
+    const sy = Math.floor(y + fall);
+    if (snow) { rect(sx, sy, 2, 2, "#ffffff"); if (i % 5 === 0) rect(sx - 1, sy, 4, 1, "#e8fdff"); }
+    else { rect(sx, sy, 1, 3, "#cfe8ff"); rect(sx - 1, sy + 3, 1, 2, "#a8cdf0"); }
+  }
+  if (snow) rect(x, y + h - 3, w, 3, "#f4fbff");
+}
+
+function drawWeatherTag() {
+  if (weather.kind === "clear") return;
+  const snow = weather.kind === "snow", label = snow ? "SNOW" : "RAIN";
+  const left = 5 + textWidth((nightNow() ? "NIGHT " : "DAY ") + daylight().day) + 22 + 4 + (TEST_MODE ? 34 : 0);
+  box(left, 31, textWidth(label) + 17, 13, "#262c45");
+  if (snow) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) line(left + 7 - dx * 3, 37 - dy * 3, left + 7 + dx * 3, 37 + dy * 3, "#e8fdff");
+  else for (const [dx, dy] of [[4, 35], [8, 38], [10, 34]]) rect(left + dx, dy, 1, 4, "#7fc4f5");
+  drawText(label, left + 14, 34, snow ? "#e8fdff" : "#a8cdf0");
+}
+
 let wasNight = false;
 // does the orange robot on this floor work by itself?
 const autoOn = () => !!(factory.id === 0 ? save.up.autoClick : factory.id === 2 && save.up.juiceAuto);
 
 function updateFactory(dt, noteTime = dt) {
   updateClock(dt);
+  updateWeather(dt);
   if (note && (note.age += noteTime) > 1.8) note = null;     // messages stay readable at high speed
   const night = isNight((clockSeconds % DAY_LENGTH) / DAY_LENGTH);
   if (night !== wasNight && screen === "play") sfx(night ? "night" : "morning");
@@ -1670,6 +1884,7 @@ function updateBaseCrew(dt) {
 
 function updateFloor(dt) {
   if (isMeat(factory.id)) { updateMeat(dt); return; }
+  if (isPaper(factory.id)) { updatePaper(dt); return; }
   for (const p of factory.popups) p.age += dt;
   factory.popups = factory.popups.filter(p => p.age < 1.6);
 
@@ -1700,8 +1915,8 @@ function updateFloor(dt) {
   runTasks(factory.loader.arm, dt * (under(factory.id) || (factory.id === 0 && save.up.helpSpeed) ? 1.5 : 1));
   if (factory.id !== 3 || save.mega[0]) loaderWork();   // down deep, the mega robot loads
   truckCheck(dt);
-  runTasks(factory.drive, dt);
-  runTasks(factory.supply, dt);
+  runDelivery(dt);
+  runTruck("supplyWreck", factory.supply, dt, supplyReached);
 }
 
 // ---- shopping --------------------------------------------------------------
@@ -1819,6 +2034,7 @@ function windowSpots() {
 
 function paintRoom() {
   if (isMeat(factory.id)) { paintMeatRoom(); return; }
+  if (isPaper(factory.id)) { paintPaperRoom(); return; }
   const { ox, floor, top, belt } = layout();
 
   // wall made of metal plates with rivets
@@ -2072,6 +2288,12 @@ function drawOutside(x, y, w, h, ground, light) {
     disc(px, py, 8, "#ffe27a");
   }
 
+  if (weather.kind !== "clear") {                    // grey clouds
+    ctx.globalAlpha = 0.45 * (1 - light.dark * 0.6);
+    rect(x, y, w, h, "#7c869c");
+    ctx.globalAlpha = 1;
+  }
+
   // city: its lamps switch on when it gets dark
   const wall = mix("#7d8fc0", "#241d45", light.dark);
   for (let i = -Math.ceil((ox + 4) / 15), cx = ox + 4 + i * 15; cx < W; cx += 15, i++) {
@@ -2081,6 +2303,7 @@ function drawOutside(x, y, w, h, ground, light) {
     for (let wy = ground - tall + 4; wy < ground - 3; wy += 6)
       if (noise(cx - ox + wy - ground) > 0.5) rect(cx + 5, wy, 2, 2, light.dark > 0.2 ? "#ffcf73" : "#cfe8ff");
   }
+  drawFalling(x, y, w, h);
   ctx.restore();
 }
 
@@ -2428,7 +2651,8 @@ function drawTruck(unit, x, floor, belt) {   // x is the back of the truck
   // cargo space, open at the back while loading
   box(x, bed - 32, 48, 32, "#2f2a44");
   const load = unit.cargo || [];
-  if (isMeat(unit.id)) load.forEach((piece, i) => drawCooked(x + 9 + (i % 3) * 15, bed - (i > 2 ? 12 : 2), piece));
+  if (isPaper(unit.id)) load.forEach((pack, i) => drawPaperPack(x + 7 + (i % 4) * 11, bed, pack));
+  else if (isMeat(unit.id)) load.forEach((piece, i) => drawCooked(x + 9 + (i % 3) * 15, bed - (i > 2 ? 12 : 2), piece));
   else if (isJuice(unit.id)) load.forEach((pkg, i) => drawJuice(x + 7 + i * 9, bed, pkg));
   else if (load.length && truckRoom() === 1) drawPackage(x + 20, bed, BOTTLES, true, load[0]);
   else load.forEach((pkg, i) => drawSmallBox(x + 3 + i * 15, bed, pkg));
@@ -2440,7 +2664,8 @@ function drawTruck(unit, x, floor, belt) {   // x is the back of the truck
   }
   if (unit.door >= 1) {
     rect(x, bed - 8, 48, 4, unit.id === 2 || unit.id === 6 ? "#ff9a3c" : "#3a86d6");
-    if (isMeat(unit.id)) drawMeatPiece(x + 26, bed - 13, bestMeat(), "normal");
+    if (isPaper(unit.id)) drawPaperPack(x + 26, bed - 10, { kind: bestPaper(), wrapped: false });
+    else if (isMeat(unit.id)) drawMeatPiece(x + 26, bed - 13, bestMeat(), "normal");
     else if (isJuice(unit.id)) drawFruit(x + 28, bed - 12, bestFruit());
     else drawBottle(x + 28, bed - 12);
   }
@@ -2462,6 +2687,7 @@ function drawTruck(unit, x, floor, belt) {   // x is the back of the truck
     rect(x + wx + (roll ? 3 : -4), floor - 6, 2, 1, "#c5ccd8");
   }
   if (icy) drawFrost(unit, x, floor, belt);
+  if (isPaper(unit.id)) drawTruckHeater(x, bed);
   // exhaust puffs while driving
   if (unit.meters > 4 && unit.way !== "shop") for (let i = 0; i < 3; i++) {
     ctx.globalAlpha = 0.7 - i * 0.2;
@@ -2590,12 +2816,14 @@ function drawMoney() {
 function drawMeter(unit, x, y) {
   box(x, y, 80, 20, "#262c45");
   const left = Math.ceil(TRIP - unit.meters);
-  const text = unit.way === "going" ? "SHOP: " + left + "M"
+  const crashed = unit.wreck && unit.wreck.hit;
+  const text = crashed ? "CRASH! " + Math.ceil(FREE_REPAIR - unit.wreck.wait) + "S"
+    : unit.way === "going" ? "SHOP: " + left + "M"
     : unit.way === "shop" ? "AT THE SHOP!"
     : unit.way === "back" ? "BACK: " + Math.ceil(unit.meters) + "M"
     : unit.cargo.length && truckRoom() > 1 ? "LOADED " + unit.cargo.length + "/" + truckRoom()
     : "TRUCK HERE";
-  centerAt(text, x + 40, y + 2, unit.way === "shop" ? "#8ee06a" : "#ffffff");
+  centerAt(text, x + 40, y + 2, crashed ? "#ff8a7a" : unit.way === "shop" ? "#8ee06a" : "#ffffff");
 
   const roadX = x + 7, roadW = 56, roadY = y + 16;
   rect(roadX, roadY, roadW, 2, "#6a7194");
@@ -2613,6 +2841,7 @@ function drawMeter(unit, x, y) {
   rect(forward ? tx + 5 : tx, roadY - 4, 3, 3, "#d6453a");
   rect(tx + 1, roadY - 1, 2, 2, INK);
   rect(tx + 5, roadY - 1, 2, 2, INK);
+  if (crashed) drawSmoke(tx + 4, roadY - 4);
 }
 
 // The bottle truck comes from the left (it is the delivery truck, turned around).
@@ -2633,6 +2862,7 @@ function drawSupplyTruck(ox, floor, belt) {
     const fx = x + 50, fy = belt - 37;
     for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) line(fx - dx * 2, fy - dy * 2, fx + dx * 2, fy + dy * 2, "#23528a");
   }
+  if (factory.supplyWreck && factory.supplyWreck.hit) drawSmoke(Math.max(8, x + 12), belt - 22);
   // bottles still riding in the truck
   for (let i = 0; i < BOTTLES; i++) {
     if (factory.hasBox || (factory.unload !== null && factory.unload >= i * HOP_GAP)) continue;
@@ -2786,6 +3016,13 @@ function drawPlay() {
     drawHud(daylight(), 0);
     return;
   }
+  if (isPaper(view)) {
+    ctx.drawImage(roomLayer, 0, 0);
+    drawPaperScreen();
+    drawStairs(0, H - 62);
+    drawHud(daylight(), 0);
+    return;
+  }
   const plan = FLOORS[view], below = under(view), fruity = juicing();
   const light = daylight();
   ctx.drawImage(roomLayer, 0, 0);
@@ -2797,6 +3034,7 @@ function drawPlay() {
   }
   drawLamps(below ? 0.5 : light.dark);
   if (view === 3) drawDeepWall(ox, floor, belt);
+  if (view === 6) drawSecretDoor(ox, floor);
 
   if (juicing()) drawMixer(ox, belt);
   else if (factory.hasBox) drawPackage(ox + Math.round(factory.boxX), belt, factory.boxCount, factory.boxClosed);
@@ -2853,7 +3091,9 @@ function drawPlay() {
   if (view === 2 && !save.up.packer) buyPad(PACKER.pad, ox + 140, belt - 62, 50, 26, PACKER.title, PACKER.price, buyPacker);
   if (view === 0 && !save.upgrader) buyPad("upgrader", ox + 146, belt - 52, 52, 26, "UPGRADE", UPGRADER_PRICE, buyUpgrader);
 
-  drawMeter(factory, Math.min(ox + plan.door + (view ? 20 : 2), W - 82), Math.max(floor - 108, 43));   // stays under the messages
+  const meterX = Math.min(ox + plan.door + (view ? 20 : 2), W - 82), meterY = Math.max(floor - 108, 43);   // stays under the messages
+  drawMeter(factory, meterX, meterY);
+  drawRepairButtons(meterX, meterY + 23);
 
   const cx = ox + MAIN_BOT.x, signW = Math.max(41, textWidth("CLICK!") + 8) | 1, tall = lineGap() > 9;
   const sign = ready && !autoOn();
@@ -2892,6 +3132,7 @@ function drawHud(light, cx) {
   drawMoney();
   drawClock(light);
   drawSpeedButton();
+  drawWeatherTag();
   const shop = true;
   // the buttons grow when a word is longer in another language
   const fit = (label, least) => Math.max(least, textWidth(label) + 8);
@@ -3193,9 +3434,11 @@ const PLACES = [                        // one entry for every floor
   { name: "DEEP BASEMENT", about: "THE MEGA ROBOT", color: "#7fe3ff" },
   { name: "MEAT FACTORY", about: "COOK AND SELL MEAT", color: "#f28a8a" },
   { name: "MEAT BASEMENT", about: "SUPER FURNACES", color: "#ff8a30" },
-  { name: "JUICE BASEMENT", about: "FIVE FAST ROBOTS", color: "#ffb02e" }
+  { name: "JUICE BASEMENT", about: "FIVE FAST ROBOTS", color: "#ffb02e" },
+  { name: "PAPER FARM", about: "WOOD INTO PAPER", color: "#8ee06a" },
+  { name: "PAPER BASEMENT", about: "EXPENSIVE PAPER", color: "#ffd75e" }
 ];
-const PLACE_ORDER = [0, 2, 4];          // basements are not here: take the stairs
+const PLACE_ORDER = [0, 2, 4, 7];          // basements are not here: take the stairs
 let tabOpen = false;
 
 function toggleTab() {
@@ -3210,6 +3453,7 @@ function goToFactory(id) {
   tabOpen = false;
   if (id === view) return;
   view = id;
+  if (id === 6) moveSecretDoor();
   factory = floors[view];
   sidebarOpen = false;
   focusIndex = -1;
@@ -3242,20 +3486,22 @@ function popup(w, h, edge) {
 
 function drawTab() {
   if (!tabOpen) return;
-  const { x, y } = popup(206, 172, "#8390b5");
+  const { x, y } = popup(206, 184, "#8390b5");
   centerText("FACTORIES", y + 6, "#ffd75e", 1);
   button("tabclose", "X", y + 3, "red", toggleTab, 15, 13, x + 188);
   PLACE_ORDER.forEach((id, row) => {
-    const place = PLACES[id], top = y + 24 + row * 48;
-    box(x + 5, top, 196, 40, "#363c52");
-    rect(x + 5, top, 3, 40, place.color);
-    drawText(place.name, x + 13, top + 5, place.color);
-    drawText(place.about, x + 13, top + 25, "#d8d2e6");
-    if (id === view) button("place" + id, "HERE", top + 11, "gray", toggleTab, 46, 18, x + 150);
-    else if (id === 2 && !save.juice) button("place2", "$" + JUICE_PRICE, top + 11, save.money >= JUICE_PRICE ? "orange" : "gray", buyJuiceFactory, 46, 18, x + 150);
-    else if (id === 4 && !save.meat) button("place4", "$" + MEAT_PRICE, top + 11, save.juice && save.money >= MEAT_PRICE ? "orange" : "gray",
+    const place = PLACES[id], top = y + 22 + row * 40;
+    box(x + 5, top, 196, 34, "#363c52");
+    rect(x + 5, top, 3, 34, place.color);
+    drawText(place.name, x + 13, top + 4, place.color);
+    drawText(place.about, x + 13, top + 20, "#d8d2e6");
+    if (id === view) button("place" + id, "HERE", top + 8, "gray", toggleTab, 46, 18, x + 150);
+    else if (id === 2 && !save.juice) button("place2", "$" + JUICE_PRICE, top + 8, save.money >= JUICE_PRICE ? "orange" : "gray", buyJuiceFactory, 46, 18, x + 150);
+    else if (id === 4 && !save.meat) button("place4", "$" + MEAT_PRICE, top + 8, save.juice && save.money >= MEAT_PRICE ? "orange" : "gray",
       () => { if (save.juice) buyMeatFactory(); else { say("BUY THE JUICE FACTORY FIRST"); sfx("error"); } }, 46, 18, x + 150);
-    else button("place" + id, "GO", top + 11, "green", () => goToFactory(id), 46, 18, x + 150);
+    else if (id === 7 && !save.paper) button("place7", "$" + PAPER_PRICE, top + 8, save.meat && save.money >= PAPER_PRICE ? "orange" : "gray",
+      () => { if (save.meat) buyPaperFarm(); else { say("BUY THE MEAT FACTORY FIRST"); sfx("error"); } }, 46, 18, x + 150);
+    else button("place" + id, "GO", top + 8, "green", () => goToFactory(id), 46, 18, x + 150);
   });
 }
 
@@ -3266,7 +3512,10 @@ const OFFERS = [
       "3. 2 APPLES GO IN THE MIXER.", "4. SELL THE JUICE. FAST MONEY!"] },
   { told: "meatTold", color: "#f28a8a", waiting: () => save.juice && !save.meat && save.money >= MEAT_PRICE,
     text: ["YOU CAN NOW BUY THE", "MEAT FACTORY FOR $5000!", "1. CLICK THE ROBOT.", "2. IT PUTS MEAT IN THE FURNACE.",
-      "3. COOKING TAKES 5 SECONDS.", "4. ADD CONVEYORS FOR MORE!"] }
+      "3. COOKING TAKES 5 SECONDS.", "4. ADD CONVEYORS FOR MORE!"] },
+  { told: "paperTold", color: "#8ee06a", waiting: () => save.meat && !save.paper && save.money >= PAPER_PRICE,
+    text: ["YOU CAN NOW BUY THE", "PAPER FARM FOR $12000!", "1. A TRUCK BRINGS WOOD.", "2. CLICK THE ROBOT.",
+      "3. ONE LOG: 10-20 SHEETS.", "4. 50 SHEETS MAKE A PACK."] }
 ];
 let offerShowing = null;
 
@@ -3303,13 +3552,33 @@ const STAIRS = [
   [{ to: 6, down: false, at: -56 }],    // the deep basement, under the juice basement
   [{ to: 5, down: true, at: 5 }],       // meat factory (counted from the left edge of the screen)
   [{ to: 4, down: false, at: 5 }],      // its basement
-  [{ to: 2, down: false, at: -63 }, { to: 3, down: true, at: -38 }]   // the juice basement: two small stairs
+  [{ to: 2, down: false, at: -56 }],    // the juice basement (the way further down is a secret door)
+  [{ to: 8, down: true, at: 5 }],       // paper farm
+  [{ to: 7, down: false, at: 5 }]       // its basement
 ];
+
+// The way to the deep basement is secret: a thin black crack in the wall of the juice basement.
+// It is in a different place every time you come. [x from the machine area, height above the floor]
+const SECRET_SPOTS = [[122, 102], [148, 90], [168, 112], [188, 96], [200, 60], [116, 118]];
+let secretSpot = 0, lastSecret = -1;
+function moveSecretDoor() {
+  let next = Math.floor(Math.random() * SECRET_SPOTS.length);
+  if (next === lastSecret) next = (next + 1) % SECRET_SPOTS.length;
+  secretSpot = lastSecret = next;
+}
+
+function drawSecretDoor(ox, floor) {
+  const [dx, up] = SECRET_SPOTS[secretSpot], x = ox + dx, y = floor - up;
+  buttons.push({ id: "secret", x: x - 3, y: y - 2, w: 8, h: 24, action: () => goToFactory(3) });
+  rect(x, y, 2, 20, "#050306");
+  rect(x - 1, y + 3, 1, 5, "#150f18");
+  rect(x + 2, y + 12, 1, 6, "#150f18");
+}
 
 function drawStairs(ox, floor) {
   let labelEnd = -99;           // two labels side by side must not run into each other
   for (const way of STAIRS[view]) {
-    const wide = STAIRS[view].length > 1 || isMeat(view) ? 24 : 40;
+    const wide = STAIRS[view].length > 1 || isMeat(view) || isPaper(view) ? 24 : 40;
     const x = ox + way.at, y = floor + 12, h = 34;
     const id = "stairs" + way.to, index = buttons.length;
     buttons.push({ id, x: x - 1, y: y - 1, w: wide + 2, h: h + 2, action: () => goToFactory(way.to) });
@@ -3375,16 +3644,34 @@ function drawDeepWall(ox, floor, belt) {
       disc(fx, py + 17, 2, "#e8fdff");
     }
   }
-  if (save.up.ai) {                                    // the AI computer
-    const x = ox + 136, y = floor - 94;
-    box(x - 30, y, 24, 20, "#1b2a3a");
-    const blink = Math.floor(t * 2) % 7 === 0 ? 1 : 4;
-    for (const dx of [-25, -15]) rect(x + dx, y + 6, 4, blink, "#8ee06a");
-    rect(x - 24, y + 14, 12, 2, "#8ee06a");
-    box(x - 28, y + 22, 20, 8, "#3a4262");
-    for (let i = 0; i < 6; i++) rect(x - 26 + i * 3, y + 25, 2, 2, noise(Math.floor(t * 6) + i * 7) > 0.5 ? "#7fe3ff" : "#262c45");
-    drawText("AI", x - 23, y - 10, "#8ee06a");
+  if (save.up.ai) drawAiComputer(ox + 106, floor - 104);
+}
+
+// a computer that writes its own code: the lines move up the screen
+function drawAiComputer(x, y) {
+  const t = performance.now() / 1000;
+  box(x + 17, y + 34, 12, 4, "#535d70");                    // monitor stand
+  box(x, y, 46, 34, "#8d99ae");
+  box(x + 2, y + 2, 42, 28, "#06140c");
+  rect(x + 20, y + 31, 6, 2, Math.floor(t * 2) % 2 ? "#8ee06a" : "#2a6e35");
+  const step = Math.floor(t * 5), colors = ["#8ee06a", "#7fe3ff", "#ffd75e", "#c9a0ff", "#8ee06a"];
+  for (let row = 0; row < 6; row++) {
+    const code = step + row, indent = Math.floor(noise(code * 3) * 3) * 4;
+    let cx = x + 4 + indent;
+    for (let word = 0; word < 3; word++) {
+      const long = 3 + Math.floor(noise(code * 11 + word) * 9);
+      if (cx + long > x + 42) break;
+      if (row < 5 || word < (t * 12) % 3) rect(cx, y + 4 + row * 4, long, 2, colors[Math.floor(noise(code * 7 + word) * 5)]);
+      cx += long + 2;
+    }
   }
+  if (Math.floor(t * 3) % 2) rect(x + 38, y + 24, 3, 3, "#ffffff");   // the blinking cursor
+  box(x - 6, y + 38, 66, 3, "#8f5e2e");                     // desk
+  for (const leg of [x - 4, x + 55]) box(leg, y + 41, 3, 14, "#6e4434");
+  box(x + 6, y + 36, 30, 2, "#c5ccd8");                     // keyboard
+  for (let i = 0; i < 7; i++) rect(x + 8 + i * 4, y + 36, 2, 1, noise(step * 3 + i) > 0.6 ? "#7fe3ff" : "#535d70");
+  box(x + 48, y + 14, 11, 24, "#262c45");                   // the computer box with its lights
+  for (let i = 0; i < 4; i++) rect(x + 51 + (i % 2) * 4, y + 18 + (i >> 1) * 4, 2, 2, noise(step + i * 13) > 0.5 ? "#8ee06a" : "#7fe3ff");
 }
 
 // the body of the mega robot, standing behind the conveyor
@@ -3549,12 +3836,12 @@ function updateMeat(dt) {
     factory.hold = factory.ready.length && factory.cargo.length < MEAT_TRUCK_ROOM ? 0 : factory.hold + dt;
     if (factory.cargo.length >= MEAT_TRUCK_ROOM || factory.hold > 2.5) { factory.hold = 0; sendMeatTruck(); }
   }
-  runTasks(factory.drive, dt);
+  runDelivery(dt);
 }
 
 function sendMeatTruck() {
   const t = factory.drive;
-  addStep(t, 0.45, u => { factory.door = u; }, null, () => noise2("door"));
+  addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
   addStep(t, 2.5, u => { factory.meters = TRIP * u; }, () => {
     const amount = factory.cargo.reduce((sum, piece) => sum + meatPay(piece), 0);
     save.money += amount;
@@ -3878,6 +4165,468 @@ function drawMeatScreen() {
     drawText("+$" + p.amount, x0 + 239, y, "#8ee06a", 2);
     ctx.globalAlpha = 1;
   }
+  drawRepairButtons(Math.min(x0 + 222, W - 82), 100);
+}
+
+// ---------------------------------------------------------------- Paper farm
+// A truck brings logs. A robot puts a log into the paper maker, which works like a real paper mill:
+// chop the wood into chips, cook the chips into pulp, press and dry it with rollers, cut it into sheets.
+// Floor 7 is the paper farm and floor 8 is its basement. Each has up to 2 rows.
+const PAPER_PRICE = 12000;
+const PAPERS = {                                       // what one pack of 50 sheets sells for
+  plain: { name: "PLAIN PAPER", value: 300, color: "#f4fbff", band: "#3a86d6" },
+  good:  { name: "GOOD WOOD",   value: 450, color: "#f4fbff", band: "#4caf50" },
+  best:  { name: "BEST WOOD",   value: 650, color: "#ffffff", band: "#c9922f" },
+  note:  { name: "NOTE PAPER",  value: 600, color: "#fff3b0", band: "#d6453a" },
+  photo: { name: "PHOTO PAPER", value: 900, color: "#e8fdff", band: "#2fa8a0" },
+  art:   { name: "ART PAPER",   value: 1300, color: "#f6d9ff", band: "#8a5cc2" },
+  gold:  { name: "GOLD PAPER",  value: 1900, color: "#ffe27a", band: "#a96a12" }
+};
+const SHEETS_MIN = 10, SHEETS_MAX = 20;                // one log makes this many sheets, by luck
+const PACK_SHEETS = 50;                                // sheets in one pack
+const PAPER_TRUCK_ROOM = 4, LOG_RACK = 4;
+const MAKE_TIMES = [4.5, 3.2, 2.2];                    // seconds for one log: normal, better, super maker
+const PAPER_ROW_H = 56;
+const PAPER_PRICES = {                                 // for each row: new conveyor, paper maker, robot
+  7: { conveyor: [0, 6000], maker: [0, 5000], robot: [0, 4000] },
+  8: { conveyor: [8000, 14000], maker: [7000, 10000], robot: [9000, 12000] }
+};
+const PAPER_WRAPPER = { name: "PAPER WRAPPER", title: "WRAPPER", price: { 7: 6000, 8: 12000 }, at: 196, boost: 1.25 };
+
+const isPaper = id => id === 7 || id === 8;
+const paperSaved = () => factory.id === 7 ? save.paperRows : save.paperBaseRows;
+const freshPaperRows = () => [0, 1].map(i => ({ c: i === 0, m: i === 0, r: i === 0 }));
+const freshPaperBaseRows = () => [0, 1].map(() => ({ c: false, m: false, r: false }));
+const bestPaper = () => factory.id === 8 ? ["gold", "art", "photo"].find(id => has(id)) || "note"
+  : has("wood2") ? "best" : has("wood1") ? "good" : "plain";
+const makerLevel = () => has("maker2") ? 3 : has("maker1") ? 2 : 1;
+const makeTime = () => MAKE_TIMES[makerLevel() - 1];
+const paperPay = pack => Math.round(PAPERS[pack.kind].value * (has("warmTruck") ? 1.25 : has("dryTruck") ? 1.1 : 1) *
+  (pack.wrapped ? PAPER_WRAPPER.boost : 1));
+const sheetsFromLog = () => SHEETS_MIN + Math.floor(Math.random() * (SHEETS_MAX - SHEETS_MIN + 1));
+const PAPER_HOME = { x: 62, y: -20 };
+
+function newPaperFloor(id) {
+  return {
+    id, helpers: [], popups: [], main: null,
+    rows: [0, 1].map(() => ({ logs: 0, making: null, stack: 0, belt: [], shift: 0, gain: null,
+      arm: newTasks(), hand: { ...PAPER_HOME }, carry: null, wait: 0, queued: 0 })),
+    ready: [], cargo: [], load: 0, hold: 0, meters: 0, way: "here", door: 0, drive: newTasks(),
+    supply: newTasks(), supplyAway: 1, supplyLeaving: false, unload: null, unloadRows: []
+  };
+}
+
+const canFeed = (row, i) => paperSaved()[i].m && paperSaved()[i].r && isIdle(row.arm) && !row.making && row.logs > 0;
+
+// one trip: the robot lifts a log off the rack and drops it into the paper maker
+function feedMaker(row) {
+  const move = (target, time, lift) => {
+    let from;
+    addStep(row.arm, time, u => {
+      const e = smooth(u);
+      row.hand.x = from.x + (target.x - from.x) * e;
+      row.hand.y = from.y + (target.y - from.y) * e - Math.sin(Math.PI * e) * lift;
+    }, null, () => { from = { ...row.hand }; });
+  };
+  move({ x: 23, y: -17 }, 0.28, 4);
+  addStep(row.arm, 0.05, null, () => { row.logs--; row.carry = "log"; noise2("grab"); });
+  move({ x: 76, y: -24 }, 0.35, 6);
+  addStep(row.arm, 0.05, null, () => { row.carry = null; row.making = { t: 0 }; noise2("chop"); });
+  move(PAPER_HOME, 0.2, 4);
+}
+
+function clickPaperRow(row) {
+  if (canFeed(row, 0)) feedMaker(row); else row.queued = 1;
+}
+
+// The wood truck comes from the left and fills every rack that has a maker.
+function orderWood(rows) {
+  const t = factory.supply;
+  addStep(t, 1.4, u => { factory.supplyAway = 1 - smooth(u); }, () => noise2("horn"),
+    () => { factory.supplyLeaving = false; factory.unloadRows = rows; planCrash("supplyWreck", {}); });
+  addStep(t, 1.0, u => { factory.unload = u; }, () => {
+    factory.unload = null;
+    for (const i of rows) factory.rows[i].logs = LOG_RACK;
+    noise2("thud");
+  });
+  addStep(t, 1.1, u => { factory.supplyAway = u * u; }, null, () => { factory.supplyLeaving = true; });
+}
+
+function updatePaper(dt) {
+  for (const p of factory.popups) p.age += dt;
+  factory.popups = factory.popups.filter(p => p.age < 1.6);
+  const own = paperSaved(), beltSpeed = has("conveyor") ? 70 : 35;
+
+  factory.rows.forEach((row, i) => {
+    if (!own[i].c) return;
+    runTasks(row.arm, dt * (factory.id === 8 ? 1.4 : 1));
+    const clickRow = factory.id === 7 && i === 0;
+    if (row.queued > 0) {
+      row.queued -= dt;
+      if (canFeed(row, i)) { row.queued = 0; feedMaker(row); }
+    }
+    if ((!clickRow || has("auto")) && canFeed(row, i) && (row.wait += dt) > 0.25) { row.wait = 0; feedMaker(row); }
+
+    if (row.gain && (row.gain.age += dt) > 1.2) row.gain = null;
+    if (row.making && (row.making.t += dt) >= makeTime()) {
+      const sheets = sheetsFromLog();
+      row.making = null;
+      row.stack += sheets;
+      row.gain = { sheets, age: 0 };
+      noise2("drop");
+    }
+    // 50 sheets are tied into one pack, when there is room on the belt
+    const lastPack = row.belt[row.belt.length - 1];
+    if (row.stack >= PACK_SHEETS && (!lastPack || lastPack.x > 184)) {
+      row.stack -= PACK_SHEETS;
+      row.belt.push({ kind: bestPaper(), x: 176, wrapped: false });
+      noise2("tape");
+    }
+    if (row.belt.length) row.shift += dt * beltSpeed;
+    for (const pack of row.belt) {
+      const before = pack.x;
+      pack.x += dt * beltSpeed;
+      if (has("wrapper") && before < PAPER_WRAPPER.at && pack.x >= PAPER_WRAPPER.at) { pack.wrapped = true; noise2("wrap"); }
+    }
+    while (row.belt.length && row.belt[0].x >= 214) factory.ready.push(row.belt.shift());
+  });
+
+  // an empty rack calls the wood truck
+  const working = i => own[i].c && own[i].m && own[i].r;
+  if (isIdle(factory.supply) && !(factory.supplyWreck && factory.supplyWreck.hit) && factory.rows.some((row, i) => working(i) && row.logs === 0))
+    orderWood(factory.rows.map((row, i) => i).filter(working));
+  runTruck("supplyWreck", factory.supply, dt, supplyReached);
+
+  const home = isIdle(factory.drive) && factory.way === "here";
+  if (home && factory.ready.length && factory.cargo.length < PAPER_TRUCK_ROOM && (factory.load += dt) > 0.15) {
+    factory.load = 0;
+    factory.cargo.push(factory.ready.shift());
+    noise2("load");
+  }
+  if (home && factory.cargo.length) {
+    factory.hold = factory.ready.length && factory.cargo.length < PAPER_TRUCK_ROOM ? 0 : factory.hold + dt;
+    if (factory.cargo.length >= PAPER_TRUCK_ROOM || factory.hold > 6) { factory.hold = 0; sendPaperTruck(); }
+  }
+  runDelivery(dt);
+}
+
+function sendPaperTruck() {
+  const t = factory.drive;
+  addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
+  addStep(t, goTime() * 0.7, u => { factory.meters = TRIP * u; }, () => {
+    const amount = factory.cargo.reduce((sum, pack) => sum + paperPay(pack), 0);
+    save.money += amount;
+    writeSave();
+    factory.cargo = [];
+    factory.popups.push({ age: 0, amount });
+    if (screen === "play") sfx("money");
+  }, () => { factory.way = "going"; noise2("drive"); });
+  addStep(t, 0.6, null, null, () => { factory.way = "shop"; });
+  addStep(t, backTime() * 0.7, u => { factory.meters = TRIP * (1 - u); }, null, () => { factory.way = "back"; });
+  addStep(t, 0.35, u => { factory.door = 1 - u; }, null, () => { factory.way = "here"; });
+}
+
+function buyPaperPart(i, part) {
+  const own = paperSaved()[i], price = PAPER_PRICES[factory.id][part][i];
+  const key = part === "maker" ? "m" : part[0];          // "conveyor" -> c, "maker" -> m, "robot" -> r
+  if (own[key] || !spend(price)) return;
+  own[key] = true;
+  writeSave();
+  focusIndex = -1;
+  say(part === "conveyor" ? "NEW CONVEYOR!" : part === "maker" ? "NEW PAPER MAKER!" : "NEW PAPER ROBOT!");
+  sfx("buy");
+}
+
+function buyPaperWrapper() {
+  const id = FLOOR_PREFIX[factory.id] + "wrapper";
+  if (save.up[id] || !spend(PAPER_WRAPPER.price[factory.id])) return;
+  save.up[id] = true;
+  writeSave();
+  focusIndex = -1;
+  say(PAPER_WRAPPER.name + " BOUGHT!");
+  sfx("buy");
+}
+
+function buyPaperFarm() {
+  if (save.paper || !save.meat || !spend(PAPER_PRICE)) return;
+  save.paper = true;
+  save.paperTold = true;
+  offerShowing = null;
+  writeSave();
+  sfx("buy");
+  goToFactory(7);
+  say("PAPER FARM BOUGHT!");
+}
+
+// ---- drawing ----------------------------------------------------------------
+function paperPlace() {
+  const x0 = Math.max(38, Math.floor((W - 300) / 2) - 8);
+  const top = Math.max(62, H - 30 - 2 * PAPER_ROW_H - 18);
+  return { x0, top, belt: i => top + i * PAPER_ROW_H + 36, truckFloor: H - 16 };
+}
+
+function drawLog(x, bottom) {                          // a log, seen a little from the end
+  box(x - 8, bottom - 6, 15, 6, "#8f5e2e");
+  rect(x - 7, bottom - 5, 12, 1, "#b97c4c");
+  disc(x + 7, bottom - 3, 3, INK);
+  disc(x + 7, bottom - 3, 2, "#e8b068");
+  rect(x + 7, bottom - 3, 1, 1, "#8f5e2e");
+}
+
+function drawPaperPack(x, bottom, pack) {              // 50 sheets with a band; wrapped ones shine
+  const look = PAPERS[pack.kind];
+  box(x - 5, bottom - 9, 11, 9, look.color);
+  for (const y of [7, 5, 3]) rect(x - 5, bottom - y, 11, 1, "#c5ccd8");
+  rect(x - 1, bottom - 9, 3, 9, look.band);
+  if (!pack.wrapped) return;
+  box(x - 6, bottom - 11, 13, 3, "#8a5cc2");
+  rect(x - 1, bottom - 13, 3, 2, "#f2c14e");
+  rect(x - 4, bottom - 8, 2, 4, "#ffffff");
+}
+
+// the paper maker: chipper, pulp cooker, rollers, and the stack of finished sheets
+function drawPaperMaker(x, belt, row) {
+  const t = performance.now() / 1000, on = !!row.making;
+  const part = on ? row.making.t / makeTime() : 0;
+  const level = makerLevel(), trim = ["#c5ccd8", "#7fe3ff", "#ffd75e"][level - 1];
+  // 1. chipper: a funnel with spinning teeth that cut the log into chips
+  box(x, belt - 20, 20, 29, "#4a6b52");
+  box(x + 2, belt - 27, 16, 7, "#8d99ae");
+  disc(x + 10, belt - 8, 7, INK);
+  for (let i = 0; i < 4; i++) {
+    const a = (on && part < 0.45 ? t * 12 : 0) + i * Math.PI / 2;
+    line(x + 10, belt - 8, Math.round(x + 10 + Math.cos(a) * 5), Math.round(belt - 8 + Math.sin(a) * 5), "#c5ccd8");
+  }
+  if (on && part < 0.45) for (let i = 0; i < 4; i++) rect(x + 4 + Math.floor(noise(Math.floor(t * 9) + i) * 13), belt - 22 - (i % 3) * 2, 2, 2, "#e8b068");
+  // 2. cooker: chips and water become soft pulp
+  box(x + 22, belt - 22, 22, 31, "#7d8aa5");
+  rect(x + 24, belt - 20, 2, 27, "#c5ccd8");
+  box(x + 27, belt - 16, 14, 14, "#1b1218");
+  if (on && part > 0.2) {
+    rect(x + 27, belt - 10, 14, 8, "#d9c49a");
+    for (let i = 0; i < 4; i++) disc(x + 29 + i * 3, belt - 10 - Math.floor((t * 6 + i * 1.7) % 4), 1, "#f1e3c8");
+  }
+  if (on && part > 0.2 && part < 0.75) drawSmoke(x + 38, belt - 25);
+  // 3. rollers press the water out and dry the paper
+  box(x + 46, belt - 14, 32, 23, "#535d70");
+  const rolling = on && part > 0.55;
+  if (rolling) rect(x + 48, belt - 6, 28, 2, "#f4fbff");
+  for (let i = 0; i < 3; i++) {
+    const cx = x + 53 + i * 9;
+    for (const cy of [belt - 10, belt - 1]) {
+      disc(cx, cy, 4, INK);
+      disc(cx, cy, 3, i === 2 ? "#e8872e" : "#c5ccd8");             // the last rollers are hot, to dry
+      const a = rolling ? t * 8 : 0;
+      rect(Math.round(cx + Math.cos(a) * 2), Math.round(cy + Math.sin(a) * 2), 1, 1, INK);
+    }
+  }
+  for (const bx of [x, x + 22, x + 46]) rect(bx, belt + 5, bx === x + 46 ? 32 : bx === x ? 20 : 22, 2, trim);
+  for (let i = 0; i < level; i++) rect(x + 4 + i * 5, belt + 2, 3, 3, "#ffd75e");
+  if (on) {                                                      // how far this log is
+    box(x + 22, belt - 29, 40, 3, "#262c45");
+    rect(x + 22, belt - 29, Math.round(40 * part), 3, "#8ee06a");
+  }
+}
+
+// the finished sheets pile up here until there are 50
+function drawSheetStack(x, belt, row) {
+  const high = Math.min(18, Math.ceil(row.stack * 18 / PACK_SHEETS));
+  box(x - 8, belt, 17, 4, "#8f5e2e");
+  if (high) {
+    box(x - 6, belt - high, 13, high, PAPERS[bestPaper()].color);
+    for (let y = 2; y < high; y += 2) rect(x - 6, belt - y, 13, 1, "#c5ccd8");
+  }
+  const text = Math.min(row.stack, 99) + "/" + PACK_SHEETS, w = textWidth(text) + 4;
+  box(x - (w >> 1), belt + 7, w, 9, "#262c45");
+  drawText(text, x - (w >> 1) + 2, belt + 8, "#ffffff");
+  if (row.gain) {
+    ctx.globalAlpha = Math.min(1, (1.2 - row.gain.age) * 3);
+    const plus = "+" + row.gain.sheets, y = belt - 28 - Math.round(row.gain.age * 10);
+    drawText(plus, x - (textWidth(plus) >> 1) + 1, y + 1, INK);
+    drawText(plus, x - (textWidth(plus) >> 1), y, "#8ee06a");
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawPaperRobot(x0, belt, row, mine, glow) {
+  const s = { x: x0 + 52, y: belt - 12 };
+  box(s.x - 8, belt + 4, 17, 6, "#535d70");
+  box(s.x - 4, s.y + 2, 9, belt + 4 - s.y - 2, "#8d99ae");
+  const hand = { x: x0 + row.hand.x, y: belt + row.hand.y };
+  if (isIdle(row.arm)) hand.y += Math.round(Math.sin(last / 400 + belt) * 1.2);
+  const paint = mine ? ["#e8872e", "#ffc573"] : ["#4caf50", "#8ee06a"];
+  const elbow = elbowFor(s.x, s.y, hand.x, hand.y, 19);
+  for (const [a, b] of [[s, elbow], [elbow, hand]]) {
+    thickLine(a, b, 3, glow ? "#ffffff" : INK);
+    thickLine(a, b, 2, paint[0]);
+  }
+  for (const [p, r] of [[s, 4], [elbow, 3]]) { disc(Math.round(p.x), Math.round(p.y), r, INK); disc(Math.round(p.x), Math.round(p.y), r - 1, "#c5ccd8"); }
+  const hx = Math.round(hand.x), hy = Math.round(hand.y);
+  if (row.carry) drawLog(hx, hy + 10);
+  box(hx - 5, hy + 1, 11, 2, "#c5ccd8");
+  for (const side of [-6, 5]) box(hx + side, hy + 2, 2, 4, "#c5ccd8");
+}
+
+function drawPaperRows() {
+  const place = paperPlace(), x0 = place.x0, own = paperSaved(), prices = PAPER_PRICES[factory.id];
+  const firstMissing = own.findIndex(r => !r.c);
+  factory.rows.forEach((row, i) => {
+    const belt = place.belt(i);
+    rect(x0 - 2, belt + 10, 222, 3, "#4b465a");               // the floor under the row
+    for (let x = x0 - 2; x < x0 + 220; x += 8) rect(x, belt + 10, 4, 1, "#f2c14e");
+    if (!own[i].c) {
+      if (i === firstMissing)
+        buyPad("paper_c" + i, x0 + 26, belt - 26, 150, 30, "ADD CONVEYOR", prices.conveyor[i], () => buyPaperPart(i, "conveyor"));
+      return;
+    }
+    box(x0 + 164, belt, 52, 6, "#473a58");                   // conveyor for the packs
+    rect(x0 + 164, belt, 52, 2, "#a79cb8");
+    for (let k = Math.floor(row.shift) % 9; k < 49; k += 9) rect(x0 + 165 + k, belt, 2, 2, INK);
+    // the log rack
+    box(x0 + 8, belt, 32, 3, "#8f5e2e");
+    for (const leg of [10, 36]) box(x0 + leg, belt + 3, 3, 7, "#6e4434");
+    for (let k = 0; k < row.logs; k++) drawLog(x0 + 15 + (k % 2) * 16, belt - (k > 1 ? 7 : 0));
+    if (own[i].m) { drawPaperMaker(x0 + 70, belt, row); drawSheetStack(x0 + 157, belt, row); }
+    for (const pack of row.belt) drawPaperPack(x0 + Math.round(pack.x), belt, pack);
+    if (has("wrapper")) drawWrapperGate(x0 + PAPER_WRAPPER.at, belt, row.belt.some(pack => Math.abs(pack.x - PAPER_WRAPPER.at) < 10));
+    const mine = factory.id === 7 && i === 0;
+    const ready = mine && canFeed(row, i);
+    if (own[i].r) {
+      drawPaperRobot(x0, belt, row, mine, ready && (hoverId === "robot" || buttons[focusIndex]?.id === "robot"));
+      if (mine) {
+        buttons.push({ id: "robot", x: x0 + 40, y: belt - 36, w: 100, h: 46, action: () => clickPaperRow(row) });
+        if (ready && !has("auto")) {
+          const sw = textWidth("CLICK!") + 6, y = belt - 40 + Math.round(Math.sin(performance.now() / 220));
+          box(x0 + 40, y, sw, lineGap() > 9 ? 13 : 11, "#f2c14e");
+          drawText("CLICK!", x0 + 43, y + (lineGap() > 9 ? 3 : 2), INK);
+        }
+      }
+    }
+    if (!own[i].m) buyPad("paper_m" + i, x0 + 74, belt - 26, 76, 30, "MAKER", prices.maker[i], () => buyPaperPart(i, "maker"));
+    if (!own[i].r) buyPad("paper_r" + i, x0 + 22, belt - 26, 48, 30, "ROBOT", prices.robot[i], () => buyPaperPart(i, "robot"));
+  });
+  if (!has("wrapper"))
+    buyPad("paperwrap", x0 + 164, place.belt(0) - 34, 54, 23, PAPER_WRAPPER.title, PAPER_WRAPPER.price[factory.id], buyPaperWrapper);
+}
+
+// the wood truck drives in from the left, and the logs jump onto the racks
+function drawWoodTruck() {
+  if (factory.supplyAway >= 1) return;
+  const place = paperPlace(), x0 = place.x0, floorY = place.truckFloor, bed = floorY - 20;
+  const stop = x0 + 28, x = Math.round(stop - factory.supplyAway * (stop + 80));
+  ctx.save();
+  ctx.translate(x * 2 + 75, 0);
+  ctx.scale(-1, 1);
+  drawTruck({ cargo: [], door: 0, meters: factory.supplyAway * 300, way: factory.supplyLeaving ? "going" : "shop" }, x, floorY, bed);
+  ctx.restore();
+  if (!factory.supplyLeaving && factory.unload === null) for (let k = 0; k < 6; k++) drawLog(x + 35 + (k % 3) * 14, bed - (k > 2 ? 8 : 1));
+  if (factory.supplyWreck && factory.supplyWreck.hit) drawSmoke(Math.max(8, x + 12), bed - 22);
+  if (factory.unload !== null) for (const i of factory.unloadRows) {
+    const u = factory.unload, fx = x + 50, fy = bed - 6, tx = x0 + 24, ty = place.belt(i) - 4;
+    drawLog(Math.round(fx + (tx - fx) * u), Math.round(fy + (ty - fy) * u - Math.sin(Math.PI * u) * 24));
+  }
+}
+
+// dry trucks have a fan on the roof; warm trucks also have a heater with rising warm air
+function drawTruckHeater(x, bed) {
+  if (!has("dryTruck")) return;
+  const warm = has("warmTruck"), t = performance.now() / 1000;
+  box(x + 6, bed - 41, 18, 6, warm ? "#e8872e" : "#c5ccd8");
+  disc(x + 15, bed - 38, 3, INK);
+  for (let i = 0; i < 2; i++) {
+    const a = t * 10 + i * Math.PI / 2;
+    line(Math.round(x + 15 - Math.cos(a) * 2), Math.round(bed - 38 - Math.sin(a) * 2), Math.round(x + 15 + Math.cos(a) * 2), Math.round(bed - 38 + Math.sin(a) * 2), "#e8fdff");
+  }
+  if (warm) {
+    rect(x, bed - 8, 48, 2, "#ff8a30");
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 6; k++)
+      rect(x + 29 + i * 7 + Math.round(Math.sin(t * 5 + k + i)), bed - 36 - k, 1, 1, "#ffb347");
+  }
+}
+
+// the windows of the paper farm, and its big truck door
+function paperWindows() {
+  const { x0, top } = paperPlace();
+  return [0, 1, 2].map(i => ({ x: x0 + 14 + i * 68, y: top - 6, w: 46, h: 2 * PAPER_ROW_H - 16 }));
+}
+
+function paintPaperRoom() {
+  const { x0, top } = paperPlace(), floor = top + 2 * PAPER_ROW_H - 7, door = meatDoor(), deep = factory.id === 8;
+  if (deep) {                                   // basement: dark green stone, with big rolls of paper
+    rect(0, 0, W, H, "#2c3a34");
+    for (let y = 0, r = 0; y < H; y += 12, r++) {
+      rect(0, y, W, 1, "#1c2621");
+      for (let x = (r % 2) * 15 - 30; x < W; x += 30) {
+        rect(x, y, 1, 12, "#1c2621");
+        if (noise(r * 41 + x) > 0.75) rect(x + 2, y + 2, 26, 8, "#37483f");
+      }
+    }
+    for (const [x, y] of [[x0 + 322, H - 40], [x0 + 344, H - 40], [x0 + 333, H - 60], [x0 + 232, 150]]) {
+      if (x + 12 > W) continue;
+      disc(x, y, 11, INK); disc(x, y, 10, "#f1e3c8"); disc(x, y, 6, "#d9c49a"); disc(x, y, 3, "#8f5e2e");
+    }
+    rect(0, floor, W, H - floor, "#35302b");
+    for (let x = 0; x < W; x += 22) rect(x, floor, 1, H - floor, "#241f1b");
+  } else {                                      // paper farm: a wooden barn with pine green trim
+    rect(0, 0, W, H, "#a9764a");
+    for (let x = 0, i = 0; x < W; x += 13, i++) {
+      rect(x, 0, 1, floor, "#7d5231");
+      rect(x + 1, 0, 1, floor, "#c08e5e");
+      if (noise(i * 9) > 0.5) disc(x + 7, 40 + Math.floor(noise(i + 31) * (floor - 60)), 1, "#7d5231");
+    }
+    rect(0, floor - 14, W, 14, "#33593a");
+    rect(0, floor - 14, W, 2, "#8ee06a");
+    rect(0, floor, W, H - floor, "#7a6a55");
+    for (let y = floor + 6; y < H; y += 8) for (let x = (y % 16) - 16; x < W; x += 19) rect(x, y, 3, 2, "#655643");
+    box(door.x - 3, door.y - 6, 3, H - 16 - door.y + 6, "#8d99ae");
+    box(door.x - 3, door.y - 6, W - door.x + 3, 6, "#8d99ae");
+    for (let x = door.x - 3; x < W; x++) for (let r = 0; r < 4; r++)
+      rect(x, door.y - 5 + r, 1, 1, (x + r) % 10 < 5 ? "#8ee06a" : INK);
+  }
+  rect(0, 0, W, 28, "#262c45");
+  rect(0, 28, W, 3, deep ? "#4f8f6a" : "#33593a");
+  rect(x0 + 220, H - 16, W - x0 - 220, 16, "#33293a");           // floor of the truck bay
+  for (let x = x0 + 224; x < W; x += 14) rect(x, H - 11, 7, 1, "#f2c14e");
+  box(x0 + 214, top + 4, 7, H - top - 42, "#473a58");            // the lift belt down to the truck
+}
+
+function drawPaperScreen() {
+  const place = paperPlace(), x0 = place.x0, floorY = place.truckFloor, bed = floorY - 20;
+  if (factory.id === 7) {
+    const light = daylight(), door = meatDoor();
+    for (const spot of paperWindows()) {
+      box(spot.x, spot.y, spot.w, spot.h, INK);
+      drawOutside(spot.x, spot.y, spot.w, spot.h, spot.y + spot.h + 8, light);
+      rect(spot.x + 22, spot.y, 2, spot.h, "#e8b068");
+      rect(spot.x, spot.y + (spot.h >> 1), spot.w, 2, "#e8b068");
+      box(spot.x - 2, spot.y + spot.h + 1, spot.w + 4, 2, "#e8b068");
+    }
+    drawOutside(door.x, door.y, W - door.x, floorY - door.y, floorY, light);
+    ctx.globalAlpha = light.dark * 0.4;
+    rect(0, 0, W, H, "#0a0c24");
+    ctx.globalAlpha = 1;
+  }
+  const away = Math.min(1, factory.meters / 150);
+  drawTruck(factory, x0 + 224 + Math.round(away * away * (W - x0 - 208)), floorY, bed);
+  drawPaperRows();
+  factory.ready.slice(0, 4).forEach((pack, k) => drawPaperPack(x0 + 217, bed - 8 - k * 12, pack));
+  drawWoodTruck();
+
+  const mx = Math.min(x0 + 222, W - 82);
+  drawMeter(factory, mx, 45);
+  for (const [i, text] of [PAPERS[bestPaper()].name, "$" + paperPay({ kind: bestPaper(), wrapped: has("wrapper") })].entries()) {
+    const w = Math.max(80, textWidth(text) + 6), x = Math.min(mx, W - w - 2);
+    box(x, 69 + i * (lineGap() + 3), w, lineGap() + 1, "#262c45");
+    centerAt(text, x + w / 2 | 0, 71 + i * (lineGap() + 3), i ? "#ffd75e" : "#ffffff");
+  }
+  for (const p of factory.popups) {
+    const y = bed - 48 - Math.round(p.age * 20);
+    ctx.globalAlpha = Math.min(1, (1.6 - p.age) * 2);
+    drawText("+$" + p.amount, x0 + 240, y + 1, INK, 2);
+    drawText("+$" + p.amount, x0 + 239, y, "#8ee06a", 2);
+    ctx.globalAlpha = 1;
+  }
+  drawRepairButtons(mx, 100);
 }
 
 const SCREENS = { menu: drawMenu, settings: drawSettings, login: drawLogin, play: drawPlay, reset: drawReset, language: drawLanguage };
@@ -4032,6 +4781,8 @@ const EFFECTS = {
   drop:    (a, o, t) => note_(a, o, t, "sine", 520, 0.08, 0.14, 260),
   hop:     (a, o, t) => note_(a, o, t, "sine", 900, 0.05, 0.08, 1400),
   tape:    (a, o, t) => { hiss(a, o, t, 0.1, 0.12, 3000); hiss(a, o, t + 0.14, 0.14, 0.12, 4500); },
+  crash:   (a, o, t) => { hiss(a, o, t, 0.5, 0.2, 700); note_(a, o, t, "sawtooth", 120, 0.4, 0.2, 40); hiss(a, o, t + 0.08, 0.25, 0.12, 4000); },
+  chop:    (a, o, t) => { for (let i = 0; i < 5; i++) { note_(a, o, t + i * 0.07, "sawtooth", 130, 0.05, 0.07, 80); hiss(a, o, t + i * 0.07, 0.04, 0.06, 2200); } },
   thud:    (a, o, t) => note_(a, o, t, "sine", 160, 0.12, 0.3, 60),
   wrap:    (a, o, t) => { [1047, 1319, 1568, 2093].forEach((f, i) => note_(a, o, t + i * 0.09, "triangle", f, 0.12, 0.1)); hiss(a, o, t, 0.5, 0.04, 6000); },
   deluxe:  (a, o, t) => [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => note_(a, o, t + i * 0.08, "triangle", f, 0.2, 0.1)),
@@ -4268,6 +5019,12 @@ const readRows = (rows, saved) => rows.map((row, i) => {
 });
 save.meatRows = readRows(freshRows(), savedMeat[0]);
 save.meatBaseRows = readRows(freshBaseRows(), savedMeat[1]);
+const readPaperRows = (rows, saved) => rows.map((row, i) => {
+  const old = Array.isArray(saved) && saved[i] ? saved[i] : {};
+  return { c: row.c || old.c === true, m: row.m || old.m === true, r: row.r || old.r === true };
+});
+save.paperRows = readPaperRows(freshPaperRows(), savedPaper[0]);
+save.paperBaseRows = readPaperRows(freshPaperBaseRows(), savedPaper[1]);
 floors = Array.from({ length: FLOOR_COUNT }, (_, id) => newFloor(id));
 factory = floors[0];
 buildHelpers();
