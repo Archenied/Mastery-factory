@@ -400,24 +400,31 @@ const WORDS = {
   "MONEY BOOST": ["돈 배율", "お金ブースト", "收入倍率"],
   "SOLAR": ["태양광", "太陽光", "太阳能"],
   "WATER": ["물", "水力", "水力"],
-  "BIO": ["바이오", "バイオ", "生物能"],
+  "WIND": ["풍력", "風力", "风力"],
   "+SOLAR": ["+태양광", "+太陽光", "+太阳能"],
   "+WATER": ["+수력", "+水力", "+水力"],
-  "+BIO": ["+바이오", "+バイオ", "+生物能"],
-  "+1 ENERGY: SUN": ["+1 에너지: 낮", "+1 エネルギー: 昼", "+1 能量: 白天"],
+  "+WIND": ["+풍력", "+風力", "+风力"],
+  "+1 ENERGY": ["+1 에너지", "+1 エネルギー", "+1 能量"],
   "+2 ENERGY": ["+2 에너지", "+2 エネルギー", "+2 能量"],
   "+3 ENERGY": ["+3 에너지", "+3 エネルギー", "+3 能量"],
   "MAX": ["최대", "最大", "已满"],
   "NEW SOLAR PANEL!": ["새 태양광 패널이에요!", "新しい太陽光パネル!", "新太阳能板!"],
   "NEW WATER WHEEL!": ["새 물레방아예요!", "新しい水車!", "新水车!"],
-  "NEW BIO TANK!": ["새 바이오 탱크예요!", "新しいバイオタンク!", "新生物能罐!"],
+  "NEW WIND TURBINE!": ["새 풍력 발전기예요!", "新しい風力タービン!", "新风力发电机!"],
   "ENERGY FACTORY BOUGHT!": ["에너지 공장을 샀어요!", "エネルギー工場を買ったよ!", "买到了能源工厂!"],
   "BUY THE PAPER FARM FIRST": ["종이 농장을 먼저 사세요", "先に紙の農場を買ってね", "请先购买造纸农场"],
   "ENERGY FACTORY FOR $30000!": ["에너지 공장 $30000!", "エネルギー工場 $30000!", "能源工厂 $30000!"],
   "1. ENERGY BOOSTS ALL MONEY.": ["1. 에너지로 모든 돈이 늘어요.", "1. エネルギーでお金がふえる。", "1. 能量提高所有收入。"],
   "2. FIRST ENERGY BOOSTS MOST.": ["2. 처음 에너지가 가장 커요.", "2. 最初のエネルギーが一番強い。", "2. 最初的能量提升最大。"],
-  "3. SOLAR, WATER AND BIO.": ["3. 태양광, 수력, 바이오예요.", "3. 太陽光、水力、バイオ。", "3. 太阳能、水力、生物能。"],
+  "3. SOLAR, WATER AND WIND.": ["3. 태양광, 수력, 풍력이에요.", "3. 太陽光、水力、風力。", "3. 太阳能、水力、风力。"],
   "4. BOOSTS MULTIPLY TOGETHER.": ["4. 배율은 서로 곱해져요.", "4. ブーストはかけ算になる。", "4. 倍率会相乘。"],
+  "BETTER PANEL": ["더 좋은 패널", "いいパネル", "优质太阳能板"],
+  "SMOOTHER WHEEL": ["부드러운 물레방아", "なめらかな水車", "更顺滑的水车"],
+  "BEARING": ["베어링 강화", "ベアリング強化", "轴承升级"],
+  "SOLAR PANELS MAKE": ["태양광 패널이", "太陽光パネルが", "太阳能板"],
+  "WATER WHEELS MAKE": ["물레방아가", "水車が", "水车"],
+  "WIND TURBINES MAKE": ["풍력 발전기가", "風力タービンが", "风力发电机"],
+  "+50% ENERGY": ["에너지를 50% 더 만들어요", "エネルギーが50%ふえる", "多产生50%能量"],
   "NEXT": ["다음", "つぎへ", "下一步"],
   "PLAY!": ["시작!", "あそぼう!", "开始玩!"]
 };
@@ -426,7 +433,7 @@ const WORDS = {
 const PATTERNS = [
   [/^NEXT ENERGY: (.*)$/, ["다음 에너지: {1}", "つぎのエネルギー: {1}", "下一点能量: {1}"]],
   [/^SUN (\d+)%$/, ["햇빛 {1}%", "日ざし {1}%", "阳光 {1}%"]],
-  [/^(SOLAR|WATER|BIO|\+SOLAR|\+WATER|\+BIO) (\d+)\/(\d+)$/, ["{1} {2}/{3}", "{1} {2}/{3}", "{1} {2}/{3}"]],
+  [/^(SOLAR|WATER|WIND|\+SOLAR|\+WATER|\+WIND) (\d+)\/(\d+)$/, ["{1} {2}/{3}", "{1} {2}/{3}", "{1} {2}/{3}"]],
   [/^CRASH: (.*)$/, ["{1} 트럭 사고!", "{1}でトラック事故!", "{1}卡车出事了!"]],
   [/^CRASH! (\d+)S$/, ["사고! {1}초", "事故! {1}秒", "车祸! {1}秒"]],
   [/^REPAIR \$(\d+)$/, ["수리 ${1}", "修理 ${1}", "修理 ${1}"]],
@@ -1377,14 +1384,14 @@ const shopPages = () => [
   [SHOP.slice(0, 3), SHOP.slice(3)], [BASEMENT_SHOP.slice(0, 3), BASEMENT_SHOP.slice(3)], [JUICE_SHOP], [DEEP_SHOP.slice(0, 1), DEEP_SHOP.slice(1)],
   [MEAT_SHOP.slice(0, 2), MEAT_SHOP.slice(2)], [MEAT_BASE_SHOP.slice(0, 2), MEAT_BASE_SHOP.slice(2)],
   [JBASE_SHOP],
-  [PAPER_SHOP.slice(0, 3), PAPER_SHOP.slice(3)], [PAPER_BASE_SHOP.slice(0, 3), PAPER_BASE_SHOP.slice(3)]
+  [PAPER_SHOP.slice(0, 3), PAPER_SHOP.slice(3)], [PAPER_BASE_SHOP.slice(0, 3), PAPER_BASE_SHOP.slice(3)], [ENERGY_SHOP]
 ][factory.id];
 // Two more basement robots hang from the ceiling. Each one is bought by itself.
 const CEILING_BOTS = [
   { id: "ice", pad: "icebot", title: "ICE", name: "ICE ROBOT", price: 200, at: 155 },
   { id: "deluxe", pad: "wrapbot", title: "WRAP", name: "WRAP ROBOT", price: 300, at: 196 }
 ];
-const upgradeIds = () => SHOP.concat(JUICE_SHOP, DEEP_SHOP, BASEMENT_SHOP, MEAT_SHOP, MEAT_BASE_SHOP, JBASE_SHOP, PAPER_SHOP, PAPER_BASE_SHOP).flatMap(group => group.items.map(item => item.id))
+const upgradeIds = () => SHOP.concat(JUICE_SHOP, DEEP_SHOP, BASEMENT_SHOP, MEAT_SHOP, MEAT_BASE_SHOP, JBASE_SHOP, PAPER_SHOP, PAPER_BASE_SHOP, ENERGY_SHOP).flatMap(group => group.items.map(item => item.id))
   .concat(CEILING_BOTS.map(bot => bot.id), "packer", "m_wrapper", "p_wrapper", "pb_wrapper");
 
 const gripOf = bot => bot.spec.mega ? MEGA_GRIP : factory.id === 1 && has("helpGrip") ? 3 : factory.id > 0 || (bot === factory.main ? save.up.clickGrip : save.up.helpGrip) ? 2 : 1;
@@ -3025,7 +3032,7 @@ function drawSpeedButton() {
     () => { gameSpeed = SPEEDS[(SPEEDS.indexOf(gameSpeed) + 1) % SPEEDS.length]; }, 30, 13, left);
 }
 
-const SIDE_W = 126;
+const SIDE_W = 138;
 let sidebarOpen = false;
 let sidePage = 0;
 
@@ -3224,7 +3231,7 @@ function drawHud(light, cx) {
   drawClock(light);
   drawSpeedButton();
   drawWeatherTag();
-  const shop = view !== 9;     // the energy factory has no upgrade list
+  const shop = true;
   // the buttons grow when a word is longer in another language
   const fit = (label, least) => Math.max(least, textWidth(label) + 8);
   const menuW = fit("MENU", 42), shopW = fit("UPGRADES", 60), tabW = fit("FACTORIES", 60);
@@ -3612,7 +3619,7 @@ const OFFERS = [
       "3. ONE LOG: 10-20 SHEETS.", "4. 50 SHEETS MAKE A PACK."] },
   { told: "energyTold", color: "#ffe27a", waiting: () => save.paper && !save.energyOn && save.money >= ENERGY_PRICE,
     text: ["YOU CAN NOW BUY THE", "ENERGY FACTORY FOR $30000!", "1. ENERGY BOOSTS ALL MONEY.", "2. FIRST ENERGY BOOSTS MOST.",
-      "3. SOLAR, WATER AND BIO.", "4. BOOSTS MULTIPLY TOGETHER."] }
+      "3. SOLAR, WATER AND WIND.", "4. BOOSTS MULTIPLY TOGETHER."] }
 ];
 let offerShowing = null;
 
@@ -4779,18 +4786,26 @@ function drawPaperScreen() {
 
 // ---------------------------------------------------------------- Energy factory
 // Not a normal factory: it makes no goods. It makes ENERGY, and energy gives every factory a money boost.
+// Energy is permanent: it stays the same by day and by night, in sun, rain and snow.
 // The 1st point of energy gives the biggest boost, each next point gives a smaller one, but all the boosts
 // are MULTIPLIED together (a x10 boost and then a x1.1 boost make x11, not x10.1).
 const isEnergy = id => id === 9;
 const ENERGY_PRICE = 30000;                  // needs the paper farm
+const UPGRADE_BONUS = 1.5;                   // the upgrade of a kind makes it give 50% more energy
 const ENERGY_KINDS = [
-  { id: "solar", name: "SOLAR", pad: "+SOLAR", about: "+1 ENERGY: SUN", each: 1, max: 10, base: 4000, color: "#ffd75e", unit: "NEW SOLAR PANEL!" },
-  { id: "water", name: "WATER", pad: "+WATER", about: "+2 ENERGY", each: 2, max: 8, base: 9000, color: "#7fc4f5", unit: "NEW WATER WHEEL!" },
-  { id: "bio", name: "BIO", pad: "+BIO", about: "+3 ENERGY", each: 3, max: 6, base: 18000, color: "#8ee06a", unit: "NEW BIO TANK!" }
+  { id: "solar", name: "SOLAR", pad: "+SOLAR", about: "+1 ENERGY", each: 1, max: 10, base: 4000, color: "#ffd75e", unit: "NEW SOLAR PANEL!", up: "e_panel" },
+  { id: "water", name: "WATER", pad: "+WATER", about: "+2 ENERGY", each: 2, max: 8, base: 9000, color: "#7fc4f5", unit: "NEW WATER WHEEL!", up: "e_wheel" },
+  { id: "wind", name: "WIND", pad: "+WIND", about: "+3 ENERGY", each: 3, max: 6, base: 18000, color: "#c8e8ff", unit: "NEW WIND TURBINE!", up: "e_bearing" }
+];
+const ENERGY_SHOP = [
+  { title: "SOLAR", color: "#ffd75e", items: [item("e_panel", "BETTER PANEL", 25000, ["SOLAR PANELS MAKE", "+50% ENERGY"])] },
+  { title: "WATER", color: "#7fc4f5", items: [item("e_wheel", "SMOOTHER WHEEL", 50000, ["WATER WHEELS MAKE", "+50% ENERGY"])] },
+  { title: "WIND", color: "#c8e8ff", items: [item("e_bearing", "BEARING", 100000, ["WIND TURBINES MAKE", "+50% ENERGY"])] }
 ];
 const ENERGY_GROWTH = 1.3;                   // every new unit of a kind costs this much more than the one before
 const unitPrice = (kind, count) => Math.round(kind.base * Math.pow(ENERGY_GROWTH, count) / 100) * 100;
-const MAX_ENERGY = ENERGY_KINDS.reduce((sum, kind) => sum + kind.each * kind.max, 0);
+const kindEnergy = (kind, count) => count * kind.each * (save.up[kind.up] ? UPGRADE_BONUS : 1);
+const MAX_ENERGY = ENERGY_KINDS.reduce((sum, kind) => sum + kind.each * kind.max * UPGRADE_BONUS, 0);   // with every upgrade
 
 // The boost of the k-th point of energy: x1.4 for the first, then smaller and smaller (never below x1).
 const boostAt = k => 1 + 0.4 / (1 + 0.25 * (k - 1));
@@ -4802,17 +4817,9 @@ function multiplierFor(energy) {
   return MULT_TABLE[whole] * Math.pow(boostAt(whole + 1), energy - whole);
 }
 
-// solar panels only work in the sun (less when it rains or snows); water wheels like rain
-function sunShare() {
-  let sun = Math.max(0, 1 - daylight().dark * 1.25);
-  if (weather.amount > 0) sun *= 1 - 0.6 * weather.amount;
-  return sun;
-}
 function energyNow() {
   if (!save.energyOn) return 0;
-  const [solar, water, bio] = save.energy;
-  const wet = weather.kind === "rain" ? 1 + 0.2 * weather.amount : 1;
-  return solar * sunShare() + water * 2 * wet + bio * 3;
+  return ENERGY_KINDS.reduce((sum, kind, i) => sum + kindEnergy(kind, save.energy[i]), 0);
 }
 const moneyMultiplier = () => save.energyOn ? multiplierFor(energyNow()) : 1;
 // every truck pays through this, so the boost works on every factory
@@ -4842,85 +4849,91 @@ function buyEnergyUnit(index) {
 }
 
 // ---- drawing ----------------------------------------------------------------
-function paintEnergyRoom() {              // hills and grass; the sky behind them is painted every frame
+// Everything stands on the ground: the back row on a higher field (feet at `back`), the front row on the
+// lower ground (feet at `front`).
+function energyPlace() {
   const ground = H - 50;
+  return { x0: Math.max(4, Math.floor((W - 300) / 2)), ground, back: ground - 22, front: ground - 1 };
+}
+
+function paintEnergyRoom() {              // hills and grass; the sky behind them is painted every frame
+  const { ground, back } = energyPlace();
   for (let x = 0; x < W; x++) {
     const far = 22 + Math.round(Math.sin(x / 31) * 8 + Math.sin(x / 13 + 2) * 4);
-    rect(x, ground - far, 1, far, "#2c5a4a");
+    rect(x, back - far, 1, far, "#2c5a4a");
     const near = 8 + Math.round(Math.sin(x / 19 + 1) * 4);
-    rect(x, ground - near, 1, near, "#3a7a45");
+    rect(x, back - near, 1, near, "#3a7a45");
   }
+  rect(0, back, W, ground - back, "#4f9150");               // the higher field
+  rect(0, back, W, 1, "#7ac47a");
+  for (let y = back; y < ground - 4; y += 6) for (let x = (y / 6 % 2) * 7; x < W; x += 14) rect(x, y + 2, 3, 1, "#62a862");
+  rect(0, ground - 4, W, 4, "#356b38");                      // the step down to the lower ground
   rect(0, ground, W, H - ground, "#4a8a4a");
-  for (let y = ground; y < H; y += 6) for (let x = (y / 6 % 2) * 7; x < W; x += 14) rect(x, y + 2, 3, 1, "#5aa85a");
   rect(0, ground, W, 1, "#7ac47a");
+  for (let y = ground; y < H; y += 6) for (let x = (y / 6 % 2) * 7; x < W; x += 14) rect(x, y + 2, 3, 1, "#5aa85a");
 }
 
-function energyPlace() {
-  return { x0: Math.max(4, Math.floor((W - 300) / 2)), ground: H - 50 };
-}
-
-function drawSolarPanel(x, y, sun) {
+function drawSolarPanel(x, feet, better) {              // x is the left side
+  const y = feet - 15;
   rect(x + 7, y + 9, 2, 6, "#8d99ae");
-  rect(x + 3, y + 14, 10, 1, "#535d70");
-  box(x, y, 16, 9, sun > 0.45 ? "#3a86d6" : sun > 0.1 ? "#2a5a9a" : "#1f3a63");
-  rect(x + 5, y, 1, 9, "#9fd0ff");
-  rect(x + 10, y, 1, 9, "#9fd0ff");
-  rect(x, y + 4, 16, 1, "#9fd0ff");
-  if (sun > 0.6 && Math.floor(performance.now() / 300) % 4 === 0) { rect(x + 2, y + 1, 3, 1, "#ffffff"); rect(x + 3, y, 1, 3, "#ffffff"); }
+  rect(x + 3, feet - 1, 10, 1, "#535d70");
+  box(x, y, 16, 9, better ? "#c5ccd8" : "#2a5a9a");       // the better panel has a silver frame and gold wires
+  rect(x + 1, y + 1, 14, 7, better ? "#1f4fa8" : "#3a86d6");
+  for (const dx of [5, 10]) rect(x + dx, y + 1, 1, 7, better ? "#ffd75e" : "#9fd0ff");
+  rect(x + 1, y + 4, 14, 1, better ? "#ffd75e" : "#9fd0ff");
+  if (Math.floor(performance.now() / 300) % 4 === 0) { rect(x + 2, y + 1, 3, 1, "#ffffff"); rect(x + 3, y, 1, 3, "#ffffff"); }
 }
 
-function drawWheel(cx, cy, turn) {
-  box(cx - 9, cy + 6, 18, 5, "#6e4434");
+function drawWheel(cx, feet, turn, smooth) {
+  const cy = feet - 7;
+  box(cx - 9, feet - 3, 18, 3, "#6e4434");                   // stand on the ground
+  rect(cx - 1, cy, 2, 5, "#6e4434");
   disc(cx, cy, 9, INK);
-  disc(cx, cy, 8, "#8f5e2e");
-  disc(cx, cy, 5, "#c98b4a");
+  disc(cx, cy, 8, smooth ? "#8d99ae" : "#8f5e2e");           // the smoother wheel is made of metal
+  disc(cx, cy, 5, smooth ? "#c5ccd8" : "#c98b4a");
   for (let i = 0; i < 8; i++) {
     const a = turn + i * Math.PI / 4;
-    line(cx, cy, Math.round(cx + Math.cos(a) * 8), Math.round(cy + Math.sin(a) * 8), "#6e4434");
-    rect(Math.round(cx + Math.cos(a) * 8) - 1, Math.round(cy + Math.sin(a) * 8) - 1, 3, 3, "#e8b068");
+    line(cx, cy, Math.round(cx + Math.cos(a) * 8), Math.round(cy + Math.sin(a) * 8), smooth ? "#535d70" : "#6e4434");
+    rect(Math.round(cx + Math.cos(a) * 8) - 1, Math.round(cy + Math.sin(a) * 8) - 1, 3, 3, smooth ? "#e8eef5" : "#e8b068");
   }
   disc(cx, cy, 2, INK);
 }
 
-function drawBioTank(x, y, t, seed) {
-  box(x, y + 4, 24, 20, "#8d99ae");
-  rect(x + 2, y + 5, 3, 18, "#c5ccd8");
-  rect(x, y + 20, 24, 2, "#535d70");
-  disc(x + 12, y + 4, 12, INK);
-  box(x + 5, y + 9, 14, 11, "#173a22");                       // glass window with glowing green liquid
-  rect(x + 6, y + 10, 12, 9, "#3cc25a");
-  for (let i = 0; i < 4; i++) {                              // bubbles
-    const u = (t * 0.7 + i * 0.27 + seed * 0.13) % 1;
-    rect(x + 7 + Math.floor(noise(i + seed * 5) * 9), y + 18 - Math.round(u * 8), 2, 2, "#d8ffd8");
+function drawTurbine(cx, feet, turn, bearing) {
+  const hub = feet - 20;
+  box(cx - 4, feet - 3, 9, 3, "#8d99ae");
+  rect(cx - 1, hub, 3, 18, "#e8eef5");
+  rect(cx + 1, hub, 1, 18, "#a9b4c8");
+  for (let k = 0; k < 3; k++) {
+    const a = turn + k * Math.PI * 2 / 3;
+    const tx = Math.round(cx + Math.cos(a) * 9), ty = Math.round(hub + Math.sin(a) * 9);
+    thickLine({ x: cx, y: hub }, { x: tx, y: ty }, 1, "#ffffff");
+    rect(tx - 1, ty - 1, 2, 2, "#c8e8ff");
   }
-  box(x + 17, y - 6, 5, 10, "#535d70");                      // chimney with a little steam
-  for (let i = 0; i < 2; i++) {
-    const u = (t * 0.4 + i * 0.5 + seed * 0.2) % 1;
-    ctx.globalAlpha = 0.7 * (1 - u);
-    disc(x + 19 + Math.round(Math.sin(u * 6) * 2), y - 9 - Math.round(u * 12), 2 + Math.round(u * 2), "#e8f4e8");
-    ctx.globalAlpha = 1;
-  }
+  disc(cx, hub, 3, INK);
+  disc(cx, hub, 2, bearing ? "#3a86d6" : "#8d99ae");          // the bearing is the blue ring in the hub
+  if (bearing) rect(cx, hub, 1, 1, "#ffd75e");
 }
 
 function drawEnergyScreen() {
-  const light = daylight(), { x0, ground } = energyPlace(), t = performance.now() / 1000;
-  const sun = sunShare(), energy = energyNow(), boost = moneyMultiplier();
+  const light = daylight(), { x0, ground, back, front } = energyPlace(), t = performance.now() / 1000;
+  const energy = energyNow(), boost = moneyMultiplier();
   const tall = lineGap() > 9;            // big letters (Korean, Japanese, Chinese) need more room
   // sky
-  const bands = 8, top = 31, size = Math.ceil((ground - top) / bands);
+  const bands = 8, top = 31, size = Math.ceil((back - top) / bands);
   for (let i = 0; i < bands; i++) rect(0, top + i * size, W, size, mix(light.high, light.low, i / (bands - 1)));
   rect(0, 0, W, top, "#262c45");
   if (light.dark > 0.3) {
     ctx.globalAlpha = (light.dark - 0.3) / 0.7;
-    for (let i = 0; i < 70; i++) if (Math.sin(t * 2 + i) > -0.6) rect(Math.floor(noise(i + 5) * W), top + Math.floor(noise(i + 80) * (ground - top - 30)), 1, 1, "#fff3d0");
+    for (let i = 0; i < 70; i++) if (Math.sin(t * 2 + i) > -0.6) rect(Math.floor(noise(i + 5) * W), top + Math.floor(noise(i + 80) * (back - top - 30)), 1, 1, "#fff3d0");
     ctx.globalAlpha = 1;
   }
   const night = isNight(light.moment);
   const along = night ? (light.moment - 0.6) / 0.37 : ((light.moment + 0.03) % 1) / 0.63;
-  const sx = Math.round(x0 + 14 + along * 272), sy = Math.round(ground - 14 - Math.sin(Math.PI * along) * 40);
+  const sx = Math.round(x0 + 14 + along * 272), sy = Math.round(back - 14 - Math.sin(Math.PI * along) * 40);
   if (night) { disc(sx, sy, 7, "#e8ecff"); disc(sx + 3, sy - 2, 6, mix(light.high, light.low, 0.5)); }
   else { ctx.globalAlpha = 0.25; disc(sx, sy, 13, "#fff3b0"); ctx.globalAlpha = 1; disc(sx, sy, 8, "#ffe27a"); }
-  if (weather.amount > 0) {                                   // grey clouds and falling rain or snow
+  if (weather.amount > 0) {                                   // weather is only for looks here: energy never changes
     ctx.globalAlpha = 0.5 * weather.amount;
     rect(0, top, W, 44, weather.kind === "snow" ? "#c8d0e0" : "#6a7488");
     ctx.globalAlpha = 1;
@@ -4929,34 +4942,48 @@ function drawEnergyScreen() {
   ctx.drawImage(roomLayer, 0, 0);
 
   const owned = save.energy;
-  // ---- solar field: 10 panels in two rows
+  const ghost = (x, y, w, h) => { ctx.globalAlpha = 0.4; rect(x, y, w, h, "#ffffff"); ctx.globalAlpha = 1; };   // the place of the next one
+  // ---- solar field: 10 panels in two rows, on the high field and on the low ground
   for (let i = 0; i < 10; i++) {
-    const px = x0 + 6 + (i % 5) * 18, py = ground - (i < 5 ? 36 : 18) - (i < 5 ? 0 : 0);
-    if (i < owned[0]) drawSolarPanel(px, py, sun);
-    else if (i === owned[0]) { ctx.globalAlpha = 0.4; rect(px, py, 16, 9, "#ffffff"); ctx.globalAlpha = 1; }
+    const px = x0 + 6 + (i % 5) * 18, feet = i < 5 ? back : front;
+    if (i < owned[0]) drawSolarPanel(px, feet, save.up.e_panel);
+    else if (i === owned[0]) ghost(px, feet - 15, 16, 15);
   }
-  // ---- water: a waterfall and a river, with wheels in two rows
-  rect(x0 + 106, ground - 46, 10, 46, "#4a8ee0");
-  for (let i = 0; i < 7; i++) rect(x0 + 107 + (i * 3) % 8, ground - 46 + Math.floor((t * 40 + i * 7) % 46), 2, 4, "#cfe8ff");
-  rect(x0 + 106, ground - 8, 92, 8, "#4a8ee0");
-  for (let i = 0; i < 14; i++) rect(x0 + 108 + Math.floor((i * 7 + t * 24) % 86), ground - 6 + (i % 3) * 2, 5, 1, "#bfe6ff");
+  // ---- water: a cliff with a waterfall pouring over its edge, a stream on each field, wheels standing in them
+  const flow = (x, y, w, h, speed) => {
+    rect(x, y, w, h, "#4a8ee0");
+    for (let i = 0; i < 6; i++) rect(x + 1 + Math.floor((i * 13 + t * speed) % Math.max(1, w - 6)), y + (i % Math.max(1, h - 1)), 5, 1, "#bfe6ff");
+  };
+  box(x0 + 98, back - 26, 16, 26, "#6a6478");                // the cliff, standing on the high field
+  for (let y = back - 22; y < back; y += 7) rect(x0 + 99, y, 14, 1, "#524c60");
+  rect(x0 + 97, back - 28, 18, 3, "#5aa85a");                // grass on top
+  rect(x0 + 110, back - 27, 8, 2, "#4a8ee0");                // water comes over the edge of the cliff...
+  rect(x0 + 114, back - 26, 6, 26, "#4a8ee0");               // ...and falls down its face
+  for (let i = 0; i < 5; i++) rect(x0 + 115 + (i * 3) % 4, back - 26 + Math.floor((t * 40 + i * 9) % 26), 2, 4, "#cfe8ff");
+  flow(x0 + 120, back - 5, 76, 5, 20);                       // stream on the high field...
+  rect(x0 + 192, back, 5, front - back - 5, "#4a8ee0");      // ...a little fall down the step...
+  for (let i = 0; i < 3; i++) rect(x0 + 193, back + Math.floor((t * 36 + i * 8) % (front - back - 5)), 2, 4, "#cfe8ff");
+  flow(x0 + 100, front - 5, 97, 5, 20);                      // ...and a stream on the low ground
+  box(x0 + 98, front - 6, 3, 6, "#33293a");                  // where the water drains away
+  const wheelTurn = t * (save.up.e_wheel ? 3.4 : 1.7);
   for (let i = 0; i < 8; i++) {
-    const cx = x0 + 128 + (i % 4) * 22, cy = ground - (i < 4 ? 42 : 20);
-    if (i < owned[1]) drawWheel(cx, cy, t * (weather.kind === "rain" ? 3 : 2) * (i % 2 ? 1 : -1));
-    else if (i === owned[1]) { ctx.globalAlpha = 0.4; disc(cx, cy, 8, "#ffffff"); ctx.globalAlpha = 1; }
+    const cx = x0 + 128 + (i % 4) * 17, feet = i < 4 ? back : front;
+    if (i < owned[1]) drawWheel(cx, feet, wheelTurn, save.up.e_wheel);
+    else if (i === owned[1]) { ctx.globalAlpha = 0.4; disc(cx, feet - 7, 8, "#ffffff"); ctx.globalAlpha = 1; }
   }
-  // ---- bio tanks: 6 in two rows
+  // ---- wind turbines: 3 on the high field, 3 on the low ground
+  const bladeTurn = t * (save.up.e_bearing ? 5 : 2.2);
   for (let i = 0; i < 6; i++) {
-    const bx = x0 + 205 + (i % 3) * 30, by = ground - (i < 3 ? 54 : 26);
-    if (i < owned[2]) drawBioTank(bx, by, t, i);
-    else if (i === owned[2]) { ctx.globalAlpha = 0.4; rect(bx, by + 4, 24, 20, "#ffffff"); ctx.globalAlpha = 1; }
+    const cx = x0 + 218 + (i % 3) * 30 + (i < 3 ? 0 : 14), feet = i < 3 ? back : front;      // the front row stands between the back ones
+    if (i < owned[2]) drawTurbine(cx, feet, bladeTurn + i, save.up.e_bearing);
+    else if (i === owned[2]) ghost(cx - 2, feet - 20, 5, 20);
   }
   // night makes the sky and fields a little darker
   ctx.globalAlpha = light.dark * 0.25;
   rect(0, top, W, ground - top, "#0a0c24");
   ctx.globalAlpha = 1;
 
-  // ---- names, counts and the places to buy
+  // ---- the places to buy
   ENERGY_KINDS.forEach((kind, i) => {
     const zx = x0 + 4 + i * 101, count = owned[i];
     if (count >= kind.max) {
@@ -4964,8 +4991,7 @@ function drawEnergyScreen() {
       centerAt(kind.name + " " + count + "/" + kind.max, zx + 46, H - 36, kind.color);
       centerAt("MAX", zx + 46, H - 22, "#8ee06a");
     } else {
-      const price = unitPrice(kind, count);
-      buyPad("energy" + i, zx, H - 42, 92, 36, kind.pad + " " + count + "/" + kind.max, price, () => buyEnergyUnit(i));
+      buyPad("energy" + i, zx, H - 42, 92, 36, kind.pad + " " + count + "/" + kind.max, unitPrice(kind, count), () => buyEnergyUnit(i));
       centerAt(kind.about, zx + 46, tall ? H - 27 : H - 30, "#d8d2e6");
     }
   });
@@ -4997,8 +5023,6 @@ function drawEnergyScreen() {
   drawText("X" + multiplierFor(MAX_ENERGY).toFixed(0), gx + 2, gy, "#8ee06a");
   const next = "NEXT ENERGY: X" + boostAt(Math.floor(energy) + 1).toFixed(2);
   drawText(next, gx + gw - textWidth(next), gy, "#ffd75e");
-  const sunText = "SUN " + Math.round(sun * 100) + "%";
-  drawText(sunText, x0 + 122 - textWidth(sunText), tall ? 51 : 52, sun > 0.5 ? "#ffe27a" : "#9d93b5");
 }
 
 // a little board on every floor that shows how much your money is boosted
