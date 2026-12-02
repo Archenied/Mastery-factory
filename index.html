@@ -63,7 +63,8 @@ const save = { name: "", animations: true, music: true, volume: "MID", money: 0,
   base: [false, false, false, false, false], tutorial: false, sounds: true, lang: "en",
   juice: false, juiceTold: false, juiceBots: [false, false], mega: [false], jbase: [false, false, false, false, false],
   meat: false, meatTold: false, meatRows: null, meatBaseRows: null,
-  paper: false, paperTold: false, paperRows: null, paperBaseRows: null };
+  paper: false, paperTold: false, paperRows: null, paperBaseRows: null,
+  energyOn: false, energyTold: false, energy: [0, 0, 0] };
 
 let savedMeat = [], savedPaper = [];
 function loadSave() {
@@ -88,6 +89,10 @@ function loadSave() {
     save.paperTold = data.paperTold === true;
     savedPaper = [data.paperRows, data.paperBaseRows];
     save.juiceTold = data.juiceTold === true;
+    save.energyOn = data.energyOn === true;
+    save.energyTold = data.energyTold === true;
+    if (Array.isArray(data.energy)) save.energy = save.energy.map((_, i) =>
+      Number.isInteger(data.energy[i]) ? Math.max(0, Math.min(ENERGY_KINDS[i].max, data.energy[i])) : 0);
     if (["en", "ko", "ja", "zh"].includes(data.lang)) save.lang = data.lang;
     document.documentElement.lang = save.lang;
     if (typeof data.sounds === "boolean") save.sounds = data.sounds;
@@ -389,12 +394,39 @@ const WORDS = {
   "4. ADD CONVEYORS FOR MORE!": ["4. 컨베이어를 늘려요!", "4. コンベアを増やそう!", "4. 添加传送带赚更多!"],
   "MEAT RIDES TWICE\nAS FAST": ["고기가 2배\n빠르게 움직여요", "お肉が2倍の\n速さで運ばれるよ", "肉的传送速度\n快一倍"],
   "YOU CAN NOW BUY THE\nMEAT FACTORY FOR $5000!\n1. CLICK THE ROBOT.\n2. IT PUTS MEAT IN THE FURNACE.\n3. COOKING TAKES 5 SECONDS.\n4. ADD CONVEYORS FOR MORE!": ["이제 고기 공장을\n$5000에 살 수 있어요!\n1. 로봇을 클릭해요.\n2. 고기를 화덕에 넣어요.\n3. 굽는 데 5초 걸려요.\n4. 컨베이어를 늘려 보세요!", "お肉の工場が\n$5000で買えるよ!\n1. ロボをクリック。\n2. お肉をかまどに入れる。\n3. 焼くのは5秒。\n4. コンベアを増やそう!", "现在可以用$5000\n购买肉类工厂了!\n1. 点击机器人。\n2. 它把肉放进烤炉。\n3. 烤肉需要5秒。\n4. 添加传送带赚更多!"],
+  "ENERGY FACTORY": ["에너지 공장", "エネルギー工場", "能源工厂"],
+  "BOOSTS ALL MONEY": ["모든 돈이 늘어나요", "お金が全部ふえるよ", "提高所有收入"],
+  "ENERGY": ["에너지", "エネルギー", "能量"],
+  "MONEY BOOST": ["돈 배율", "お金ブースト", "收入倍率"],
+  "SOLAR": ["태양광", "太陽光", "太阳能"],
+  "WATER": ["물", "水力", "水力"],
+  "BIO": ["바이오", "バイオ", "生物能"],
+  "+SOLAR": ["+태양광", "+太陽光", "+太阳能"],
+  "+WATER": ["+수력", "+水力", "+水力"],
+  "+BIO": ["+바이오", "+バイオ", "+生物能"],
+  "+1 ENERGY: SUN": ["+1 에너지: 낮", "+1 エネルギー: 昼", "+1 能量: 白天"],
+  "+2 ENERGY": ["+2 에너지", "+2 エネルギー", "+2 能量"],
+  "+3 ENERGY": ["+3 에너지", "+3 エネルギー", "+3 能量"],
+  "MAX": ["최대", "最大", "已满"],
+  "NEW SOLAR PANEL!": ["새 태양광 패널이에요!", "新しい太陽光パネル!", "新太阳能板!"],
+  "NEW WATER WHEEL!": ["새 물레방아예요!", "新しい水車!", "新水车!"],
+  "NEW BIO TANK!": ["새 바이오 탱크예요!", "新しいバイオタンク!", "新生物能罐!"],
+  "ENERGY FACTORY BOUGHT!": ["에너지 공장을 샀어요!", "エネルギー工場を買ったよ!", "买到了能源工厂!"],
+  "BUY THE PAPER FARM FIRST": ["종이 농장을 먼저 사세요", "先に紙の農場を買ってね", "请先购买造纸农场"],
+  "ENERGY FACTORY FOR $30000!": ["에너지 공장 $30000!", "エネルギー工場 $30000!", "能源工厂 $30000!"],
+  "1. ENERGY BOOSTS ALL MONEY.": ["1. 에너지로 모든 돈이 늘어요.", "1. エネルギーでお金がふえる。", "1. 能量提高所有收入。"],
+  "2. FIRST ENERGY BOOSTS MOST.": ["2. 처음 에너지가 가장 커요.", "2. 最初のエネルギーが一番強い。", "2. 最初的能量提升最大。"],
+  "3. SOLAR, WATER AND BIO.": ["3. 태양광, 수력, 바이오예요.", "3. 太陽光、水力、バイオ。", "3. 太阳能、水力、生物能。"],
+  "4. BOOSTS MULTIPLY TOGETHER.": ["4. 배율은 서로 곱해져요.", "4. ブーストはかけ算になる。", "4. 倍率会相乘。"],
   "NEXT": ["다음", "つぎへ", "下一步"],
   "PLAY!": ["시작!", "あそぼう!", "开始玩!"]
 };
 
 // Sentences with a number or a name inside. {1} and {2} are filled in from the English text.
 const PATTERNS = [
+  [/^NEXT ENERGY: (.*)$/, ["다음 에너지: {1}", "つぎのエネルギー: {1}", "下一点能量: {1}"]],
+  [/^SUN (\d+)%$/, ["햇빛 {1}%", "日ざし {1}%", "阳光 {1}%"]],
+  [/^(SOLAR|WATER|BIO|\+SOLAR|\+WATER|\+BIO) (\d+)\/(\d+)$/, ["{1} {2}/{3}", "{1} {2}/{3}", "{1} {2}/{3}"]],
   [/^CRASH: (.*)$/, ["{1} 트럭 사고!", "{1}でトラック事故!", "{1}卡车出事了!"]],
   [/^CRASH! (\d+)S$/, ["사고! {1}초", "事故! {1}秒", "车祸! {1}秒"]],
   [/^REPAIR \$(\d+)$/, ["수리 ${1}", "修理 ${1}", "修理 ${1}"]],
@@ -507,7 +539,7 @@ const FONT = {
   ".":"00000 00000 00000 00000 00000 01100 01100", ":":"00000 01100 01100 00000 01100 01100 00000",
   "!":"00100 00100 00100 00100 00100 00000 00100", "?":"01110 10001 00001 00010 00100 00000 00100",
   "$":"00100 01111 10100 01110 00101 11110 00100", "+":"00000 00100 00100 11111 00100 00100 00000",
-  "/":"00001 00001 00010 00100 01000 10000 10000",
+  "/":"00001 00001 00010 00100 01000 10000 10000", "%":"11000 11001 00010 00100 01000 10011 00011",
   ",":"00000 00000 00000 00000 00110 00100 01000", " ":"00000 00000 00000 00000 00000 00000 00000"
 };
 for (const key in FONT) FONT[key] = FONT[key].split(" ");
@@ -1171,6 +1203,8 @@ function resetProgress() {
   save.meatRows = freshRows();
   save.meatBaseRows = freshBaseRows();
   save.paper = save.paperTold = false;
+  save.energyOn = save.energyTold = false;
+  save.energy = [0, 0, 0];
   save.paperRows = freshPaperRows();
   save.paperBaseRows = freshPaperBaseRows();
   tabOpen = false;
@@ -1334,7 +1368,7 @@ const PAPER_BASE_SHOP = [
     item("pb_gold", "GOLD PAPER", 30000, ["EACH PACK", "SELLS FOR $1900"])] },
   paperBelt("pb_", 4000), driverGroup("pb_", [3000, 8000]), warmGroup("pb_", [6000, 14000])
 ];
-const FLOOR_PREFIX = ["", "b_", "", "d_", "m_", "mb_", "jb_", "p_", "pb_"];
+const FLOOR_PREFIX = ["", "b_", "", "d_", "m_", "mb_", "jb_", "p_", "pb_", "e_"];
 // has this floor bought it? has("clean") looks for this floor's own cleaner water
 const has = key => !!save.up[FLOOR_PREFIX[factory.id] + key];
 
@@ -1480,6 +1514,7 @@ const newBot = spec => ({ spec, arm: newTasks(), hand: { ...spec.home }, carry: 
 function newFloor(id) {
   if (isMeat(id)) return newMeatFloor(id);
   if (isPaper(id)) return newPaperFloor(id);
+  if (isEnergy(id)) return newEnergyFloor(id);
   return {
     id,
     main: under(id) ? null : newBot(MAIN_BOT),  // the robot you click (not in the basements)
@@ -1513,13 +1548,13 @@ function newFloor(id) {
 }
 
 let floors = [];           // filled in when the game starts
-const FLOOR_COUNT = 9;
+const FLOOR_COUNT = 10;
 let factory = { id: 0 };   // the floor being worked on right now
 let view = 0;              // the floor you are looking at
 let note = null;           // a short message such as "NEED $20 MORE"
 const say = text => { note = { text, age: 0 }; };
-const specs = () => [HELPERS, BASE_BOTS, JUICE_BOTS, MEGA_BOTS, [], [], JBASE_BOTS, [], []][factory.id];
-const owned = () => [save.helpers, save.base, save.juiceBots, save.mega, [], [], save.jbase, [], []][factory.id];
+const specs = () => [HELPERS, BASE_BOTS, JUICE_BOTS, MEGA_BOTS, [], [], JBASE_BOTS, [], [], []][factory.id];
+const owned = () => [save.helpers, save.base, save.juiceBots, save.mega, [], [], save.jbase, [], [], []][factory.id];
 
 // sounds of the machines are only heard on the floor you are looking at
 function noise2(name) {
@@ -1722,7 +1757,7 @@ function sendTruck() {
   addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
   const go = goTime(), back = backTime();
   addStep(t, go, u => { factory.meters = TRIP * u; }, () => {
-    const amount = factory.cargo.reduce((sum, pkg) => sum + payFor(pkg), 0);   // paid when the truck arrives
+    const amount = paid(factory.cargo.reduce((sum, pkg) => sum + payFor(pkg), 0));       // the energy factory multiplies it
     save.money += amount;
     writeSave();
     factory.cargo = [];
@@ -1929,6 +1964,7 @@ function updateBaseCrew(dt) {
 }
 
 function updateFloor(dt) {
+  if (isEnergy(factory.id)) return;            // energy is worked out on the spot, nothing moves here
   if (isMeat(factory.id)) { updateMeat(dt); return; }
   if (isPaper(factory.id)) { updatePaper(dt); return; }
   for (const p of factory.popups) p.age += dt;
@@ -2079,6 +2115,7 @@ function windowSpots() {
 }
 
 function paintRoom() {
+  if (isEnergy(factory.id)) { paintEnergyRoom(); return; }
   if (isMeat(factory.id)) { paintMeatRoom(); return; }
   if (isPaper(factory.id)) { paintPaperRoom(); return; }
   const { ox, floor, top, belt } = layout();
@@ -3064,6 +3101,11 @@ function drawPlay() {
     drawHud(daylight(), 0);
     return;
   }
+  if (isEnergy(view)) {
+    drawEnergyScreen();
+    drawHud(daylight(), 0);
+    return;
+  }
   if (isPaper(view)) {
     ctx.drawImage(roomLayer, 0, 0);
     drawPaperScreen();
@@ -3178,10 +3220,11 @@ function drawPlay() {
 function drawHud(light, cx) {
   const signW = Math.max(41, textWidth("CLICK!") + 8) | 1;
   drawMoney();
+  drawBoostTag();
   drawClock(light);
   drawSpeedButton();
   drawWeatherTag();
-  const shop = true;
+  const shop = view !== 9;     // the energy factory has no upgrade list
   // the buttons grow when a word is longer in another language
   const fit = (label, least) => Math.max(least, textWidth(label) + 8);
   const menuW = fit("MENU", 42), shopW = fit("UPGRADES", 60), tabW = fit("FACTORIES", 60);
@@ -3484,9 +3527,10 @@ const PLACES = [                        // one entry for every floor
   { name: "MEAT BASEMENT", about: "SUPER FURNACES", color: "#ff8a30" },
   { name: "JUICE BASEMENT", about: "FIVE FAST ROBOTS", color: "#ffb02e" },
   { name: "PAPER FARM", about: "WOOD INTO PAPER", color: "#8ee06a" },
-  { name: "PAPER BASEMENT", about: "EXPENSIVE PAPER", color: "#ffd75e" }
+  { name: "PAPER BASEMENT", about: "EXPENSIVE PAPER", color: "#ffd75e" },
+  { name: "ENERGY FACTORY", about: "BOOSTS ALL MONEY", color: "#ffe27a" }
 ];
-const PLACE_ORDER = [0, 2, 4, 7];          // basements are not here: take the stairs
+const PLACE_ORDER = [0, 2, 4, 7, 9];          // basements are not here: take the stairs
 let tabOpen = false;
 
 function toggleTab() {
@@ -3534,22 +3578,24 @@ function popup(w, h, edge) {
 
 function drawTab() {
   if (!tabOpen) return;
-  const { x, y } = popup(206, 184, "#8390b5");
+  const { x, y } = popup(206, 198, "#8390b5");
   centerText("FACTORIES", y + 6, "#ffd75e", 1);
   button("tabclose", "X", y + 3, "red", toggleTab, 15, 13, x + 188);
   PLACE_ORDER.forEach((id, row) => {
-    const place = PLACES[id], top = y + 22 + row * 40;
-    box(x + 5, top, 196, 34, "#363c52");
-    rect(x + 5, top, 3, 34, place.color);
-    drawText(place.name, x + 13, top + 4, place.color);
-    drawText(place.about, x + 13, top + 20, "#d8d2e6");
-    if (id === view) button("place" + id, "HERE", top + 8, "gray", toggleTab, 46, 18, x + 150);
-    else if (id === 2 && !save.juice) button("place2", "$" + JUICE_PRICE, top + 8, save.money >= JUICE_PRICE ? "orange" : "gray", buyJuiceFactory, 46, 18, x + 150);
-    else if (id === 4 && !save.meat) button("place4", "$" + MEAT_PRICE, top + 8, save.juice && save.money >= MEAT_PRICE ? "orange" : "gray",
+    const place = PLACES[id], top = y + 21 + row * 35;
+    box(x + 5, top, 196, 31, "#363c52");
+    rect(x + 5, top, 3, 31, place.color);
+    drawText(place.name, x + 13, top + 3, place.color);
+    drawText(place.about, x + 13, top + 17, "#d8d2e6");
+    if (id === view) button("place" + id, "HERE", top + 6, "gray", toggleTab, 46, 18, x + 150);
+    else if (id === 2 && !save.juice) button("place2", "$" + JUICE_PRICE, top + 6, save.money >= JUICE_PRICE ? "orange" : "gray", buyJuiceFactory, 46, 18, x + 150);
+    else if (id === 4 && !save.meat) button("place4", "$" + MEAT_PRICE, top + 6, save.juice && save.money >= MEAT_PRICE ? "orange" : "gray",
       () => { if (save.juice) buyMeatFactory(); else { say("BUY THE JUICE FACTORY FIRST"); sfx("error"); } }, 46, 18, x + 150);
-    else if (id === 7 && !save.paper) button("place7", "$" + PAPER_PRICE, top + 8, save.meat && save.money >= PAPER_PRICE ? "orange" : "gray",
+    else if (id === 7 && !save.paper) button("place7", "$" + PAPER_PRICE, top + 6, save.meat && save.money >= PAPER_PRICE ? "orange" : "gray",
       () => { if (save.meat) buyPaperFarm(); else { say("BUY THE MEAT FACTORY FIRST"); sfx("error"); } }, 46, 18, x + 150);
-    else button("place" + id, "GO", top + 8, "green", () => goToFactory(id), 46, 18, x + 150);
+    else if (id === 9 && !save.energyOn) button("place9", "$" + ENERGY_PRICE, top + 6, save.paper && save.money >= ENERGY_PRICE ? "orange" : "gray",
+      () => { if (save.paper) buyEnergyFactory(); else { say("BUY THE PAPER FARM FIRST"); sfx("error"); } }, 52, 18, x + 144);
+    else button("place" + id, "GO", top + 6, "green", () => goToFactory(id), 46, 18, x + 150);
   });
 }
 
@@ -3563,7 +3609,10 @@ const OFFERS = [
       "3. COOKING TAKES 5 SECONDS.", "4. ADD CONVEYORS FOR MORE!"] },
   { told: "paperTold", color: "#8ee06a", waiting: () => save.meat && !save.paper && save.money >= PAPER_PRICE,
     text: ["YOU CAN NOW BUY THE", "PAPER FARM FOR $12000!", "1. A TRUCK BRINGS WOOD.", "2. CLICK THE ROBOT.",
-      "3. ONE LOG: 10-20 SHEETS.", "4. 50 SHEETS MAKE A PACK."] }
+      "3. ONE LOG: 10-20 SHEETS.", "4. 50 SHEETS MAKE A PACK."] },
+  { told: "energyTold", color: "#ffe27a", waiting: () => save.paper && !save.energyOn && save.money >= ENERGY_PRICE,
+    text: ["YOU CAN NOW BUY THE", "ENERGY FACTORY FOR $30000!", "1. ENERGY BOOSTS ALL MONEY.", "2. FIRST ENERGY BOOSTS MOST.",
+      "3. SOLAR, WATER AND BIO.", "4. BOOSTS MULTIPLY TOGETHER."] }
 ];
 let offerShowing = null;
 
@@ -3602,7 +3651,8 @@ const STAIRS = [
   [{ to: 4, down: false, at: 5 }],      // its basement
   [{ to: 2, down: false, at: -56 }],    // the juice basement (the way further down is a secret door)
   [{ to: 8, down: true, at: 5 }],       // paper farm
-  [{ to: 7, down: false, at: 5 }]       // its basement
+  [{ to: 7, down: false, at: 5 }],      // its basement
+  []                                    // the energy factory has no stairs
 ];
 
 // The way to the deep basement is secret: a thin black crack in the wall of the juice basement.
@@ -3891,7 +3941,7 @@ function sendMeatTruck() {
   const t = factory.drive;
   addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
   addStep(t, 2.5, u => { factory.meters = TRIP * u; }, () => {
-    const amount = factory.cargo.reduce((sum, piece) => sum + meatPay(piece), 0);
+    const amount = paid(factory.cargo.reduce((sum, piece) => sum + meatPay(piece), 0));       // the energy factory multiplies it
     save.money += amount;
     writeSave();
     factory.cargo = [];
@@ -4392,7 +4442,7 @@ function sendPaperTruck() {
   const t = factory.drive;
   addStep(t, 0.45, u => { factory.door = u; }, null, () => { noise2("door"); planDelivery(); });
   addStep(t, goTime() * 0.7, u => { factory.meters = TRIP * u; }, () => {
-    const amount = factory.cargo.reduce((sum, pack) => sum + paperPay(pack), 0);
+    const amount = paid(factory.cargo.reduce((sum, pack) => sum + paperPay(pack), 0));       // the energy factory multiplies it
     save.money += amount;
     writeSave();
     factory.cargo = [];
@@ -4725,6 +4775,239 @@ function drawPaperScreen() {
     ctx.globalAlpha = 1;
   }
   drawRepairButtons(mx, 100);
+}
+
+// ---------------------------------------------------------------- Energy factory
+// Not a normal factory: it makes no goods. It makes ENERGY, and energy gives every factory a money boost.
+// The 1st point of energy gives the biggest boost, each next point gives a smaller one, but all the boosts
+// are MULTIPLIED together (a x10 boost and then a x1.1 boost make x11, not x10.1).
+const isEnergy = id => id === 9;
+const ENERGY_PRICE = 30000;                  // needs the paper farm
+const ENERGY_KINDS = [
+  { id: "solar", name: "SOLAR", pad: "+SOLAR", about: "+1 ENERGY: SUN", each: 1, max: 10, base: 4000, color: "#ffd75e", unit: "NEW SOLAR PANEL!" },
+  { id: "water", name: "WATER", pad: "+WATER", about: "+2 ENERGY", each: 2, max: 8, base: 9000, color: "#7fc4f5", unit: "NEW WATER WHEEL!" },
+  { id: "bio", name: "BIO", pad: "+BIO", about: "+3 ENERGY", each: 3, max: 6, base: 18000, color: "#8ee06a", unit: "NEW BIO TANK!" }
+];
+const ENERGY_GROWTH = 1.3;                   // every new unit of a kind costs this much more than the one before
+const unitPrice = (kind, count) => Math.round(kind.base * Math.pow(ENERGY_GROWTH, count) / 100) * 100;
+const MAX_ENERGY = ENERGY_KINDS.reduce((sum, kind) => sum + kind.each * kind.max, 0);
+
+// The boost of the k-th point of energy: x1.4 for the first, then smaller and smaller (never below x1).
+const boostAt = k => 1 + 0.4 / (1 + 0.25 * (k - 1));
+const MULT_TABLE = [1];
+for (let k = 1; k <= 200; k++) MULT_TABLE[k] = MULT_TABLE[k - 1] * boostAt(k);
+// the money multiplier for a number of energy points (the part of a point counts for the part of its boost)
+function multiplierFor(energy) {
+  const whole = Math.min(199, Math.floor(energy));
+  return MULT_TABLE[whole] * Math.pow(boostAt(whole + 1), energy - whole);
+}
+
+// solar panels only work in the sun (less when it rains or snows); water wheels like rain
+function sunShare() {
+  let sun = Math.max(0, 1 - daylight().dark * 1.25);
+  if (weather.amount > 0) sun *= 1 - 0.6 * weather.amount;
+  return sun;
+}
+function energyNow() {
+  if (!save.energyOn) return 0;
+  const [solar, water, bio] = save.energy;
+  const wet = weather.kind === "rain" ? 1 + 0.2 * weather.amount : 1;
+  return solar * sunShare() + water * 2 * wet + bio * 3;
+}
+const moneyMultiplier = () => save.energyOn ? multiplierFor(energyNow()) : 1;
+// every truck pays through this, so the boost works on every factory
+const paid = amount => Math.max(amount, Math.round(amount * moneyMultiplier()));
+
+const newEnergyFloor = id => ({ id, helpers: [], popups: [], main: null, cargo: [] });
+
+function buyEnergyFactory() {
+  if (save.energyOn || !save.paper || !spend(ENERGY_PRICE)) return;
+  save.energyOn = true;
+  save.energyTold = true;
+  offerShowing = null;
+  writeSave();
+  sfx("buy");
+  goToFactory(9);
+  say("ENERGY FACTORY BOUGHT!");
+}
+
+function buyEnergyUnit(index) {
+  const kind = ENERGY_KINDS[index], count = save.energy[index];
+  if (count >= kind.max || !spend(unitPrice(kind, count))) return;
+  save.energy[index]++;
+  writeSave();
+  focusIndex = -1;
+  say(kind.unit);
+  sfx("buy");
+}
+
+// ---- drawing ----------------------------------------------------------------
+function paintEnergyRoom() {              // hills and grass; the sky behind them is painted every frame
+  const ground = H - 50;
+  for (let x = 0; x < W; x++) {
+    const far = 22 + Math.round(Math.sin(x / 31) * 8 + Math.sin(x / 13 + 2) * 4);
+    rect(x, ground - far, 1, far, "#2c5a4a");
+    const near = 8 + Math.round(Math.sin(x / 19 + 1) * 4);
+    rect(x, ground - near, 1, near, "#3a7a45");
+  }
+  rect(0, ground, W, H - ground, "#4a8a4a");
+  for (let y = ground; y < H; y += 6) for (let x = (y / 6 % 2) * 7; x < W; x += 14) rect(x, y + 2, 3, 1, "#5aa85a");
+  rect(0, ground, W, 1, "#7ac47a");
+}
+
+function energyPlace() {
+  return { x0: Math.max(4, Math.floor((W - 300) / 2)), ground: H - 50 };
+}
+
+function drawSolarPanel(x, y, sun) {
+  rect(x + 7, y + 9, 2, 6, "#8d99ae");
+  rect(x + 3, y + 14, 10, 1, "#535d70");
+  box(x, y, 16, 9, sun > 0.45 ? "#3a86d6" : sun > 0.1 ? "#2a5a9a" : "#1f3a63");
+  rect(x + 5, y, 1, 9, "#9fd0ff");
+  rect(x + 10, y, 1, 9, "#9fd0ff");
+  rect(x, y + 4, 16, 1, "#9fd0ff");
+  if (sun > 0.6 && Math.floor(performance.now() / 300) % 4 === 0) { rect(x + 2, y + 1, 3, 1, "#ffffff"); rect(x + 3, y, 1, 3, "#ffffff"); }
+}
+
+function drawWheel(cx, cy, turn) {
+  box(cx - 9, cy + 6, 18, 5, "#6e4434");
+  disc(cx, cy, 9, INK);
+  disc(cx, cy, 8, "#8f5e2e");
+  disc(cx, cy, 5, "#c98b4a");
+  for (let i = 0; i < 8; i++) {
+    const a = turn + i * Math.PI / 4;
+    line(cx, cy, Math.round(cx + Math.cos(a) * 8), Math.round(cy + Math.sin(a) * 8), "#6e4434");
+    rect(Math.round(cx + Math.cos(a) * 8) - 1, Math.round(cy + Math.sin(a) * 8) - 1, 3, 3, "#e8b068");
+  }
+  disc(cx, cy, 2, INK);
+}
+
+function drawBioTank(x, y, t, seed) {
+  box(x, y + 4, 24, 20, "#8d99ae");
+  rect(x + 2, y + 5, 3, 18, "#c5ccd8");
+  rect(x, y + 20, 24, 2, "#535d70");
+  disc(x + 12, y + 4, 12, INK);
+  box(x + 5, y + 9, 14, 11, "#173a22");                       // glass window with glowing green liquid
+  rect(x + 6, y + 10, 12, 9, "#3cc25a");
+  for (let i = 0; i < 4; i++) {                              // bubbles
+    const u = (t * 0.7 + i * 0.27 + seed * 0.13) % 1;
+    rect(x + 7 + Math.floor(noise(i + seed * 5) * 9), y + 18 - Math.round(u * 8), 2, 2, "#d8ffd8");
+  }
+  box(x + 17, y - 6, 5, 10, "#535d70");                      // chimney with a little steam
+  for (let i = 0; i < 2; i++) {
+    const u = (t * 0.4 + i * 0.5 + seed * 0.2) % 1;
+    ctx.globalAlpha = 0.7 * (1 - u);
+    disc(x + 19 + Math.round(Math.sin(u * 6) * 2), y - 9 - Math.round(u * 12), 2 + Math.round(u * 2), "#e8f4e8");
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawEnergyScreen() {
+  const light = daylight(), { x0, ground } = energyPlace(), t = performance.now() / 1000;
+  const sun = sunShare(), energy = energyNow(), boost = moneyMultiplier();
+  const tall = lineGap() > 9;            // big letters (Korean, Japanese, Chinese) need more room
+  // sky
+  const bands = 8, top = 31, size = Math.ceil((ground - top) / bands);
+  for (let i = 0; i < bands; i++) rect(0, top + i * size, W, size, mix(light.high, light.low, i / (bands - 1)));
+  rect(0, 0, W, top, "#262c45");
+  if (light.dark > 0.3) {
+    ctx.globalAlpha = (light.dark - 0.3) / 0.7;
+    for (let i = 0; i < 70; i++) if (Math.sin(t * 2 + i) > -0.6) rect(Math.floor(noise(i + 5) * W), top + Math.floor(noise(i + 80) * (ground - top - 30)), 1, 1, "#fff3d0");
+    ctx.globalAlpha = 1;
+  }
+  const night = isNight(light.moment);
+  const along = night ? (light.moment - 0.6) / 0.37 : ((light.moment + 0.03) % 1) / 0.63;
+  const sx = Math.round(x0 + 14 + along * 272), sy = Math.round(ground - 14 - Math.sin(Math.PI * along) * 40);
+  if (night) { disc(sx, sy, 7, "#e8ecff"); disc(sx + 3, sy - 2, 6, mix(light.high, light.low, 0.5)); }
+  else { ctx.globalAlpha = 0.25; disc(sx, sy, 13, "#fff3b0"); ctx.globalAlpha = 1; disc(sx, sy, 8, "#ffe27a"); }
+  if (weather.amount > 0) {                                   // grey clouds and falling rain or snow
+    ctx.globalAlpha = 0.5 * weather.amount;
+    rect(0, top, W, 44, weather.kind === "snow" ? "#c8d0e0" : "#6a7488");
+    ctx.globalAlpha = 1;
+    drawFalling(0, top, W, ground - top);
+  }
+  ctx.drawImage(roomLayer, 0, 0);
+
+  const owned = save.energy;
+  // ---- solar field: 10 panels in two rows
+  for (let i = 0; i < 10; i++) {
+    const px = x0 + 6 + (i % 5) * 18, py = ground - (i < 5 ? 36 : 18) - (i < 5 ? 0 : 0);
+    if (i < owned[0]) drawSolarPanel(px, py, sun);
+    else if (i === owned[0]) { ctx.globalAlpha = 0.4; rect(px, py, 16, 9, "#ffffff"); ctx.globalAlpha = 1; }
+  }
+  // ---- water: a waterfall and a river, with wheels in two rows
+  rect(x0 + 106, ground - 46, 10, 46, "#4a8ee0");
+  for (let i = 0; i < 7; i++) rect(x0 + 107 + (i * 3) % 8, ground - 46 + Math.floor((t * 40 + i * 7) % 46), 2, 4, "#cfe8ff");
+  rect(x0 + 106, ground - 8, 92, 8, "#4a8ee0");
+  for (let i = 0; i < 14; i++) rect(x0 + 108 + Math.floor((i * 7 + t * 24) % 86), ground - 6 + (i % 3) * 2, 5, 1, "#bfe6ff");
+  for (let i = 0; i < 8; i++) {
+    const cx = x0 + 128 + (i % 4) * 22, cy = ground - (i < 4 ? 42 : 20);
+    if (i < owned[1]) drawWheel(cx, cy, t * (weather.kind === "rain" ? 3 : 2) * (i % 2 ? 1 : -1));
+    else if (i === owned[1]) { ctx.globalAlpha = 0.4; disc(cx, cy, 8, "#ffffff"); ctx.globalAlpha = 1; }
+  }
+  // ---- bio tanks: 6 in two rows
+  for (let i = 0; i < 6; i++) {
+    const bx = x0 + 205 + (i % 3) * 30, by = ground - (i < 3 ? 54 : 26);
+    if (i < owned[2]) drawBioTank(bx, by, t, i);
+    else if (i === owned[2]) { ctx.globalAlpha = 0.4; rect(bx, by + 4, 24, 20, "#ffffff"); ctx.globalAlpha = 1; }
+  }
+  // night makes the sky and fields a little darker
+  ctx.globalAlpha = light.dark * 0.25;
+  rect(0, top, W, ground - top, "#0a0c24");
+  ctx.globalAlpha = 1;
+
+  // ---- names, counts and the places to buy
+  ENERGY_KINDS.forEach((kind, i) => {
+    const zx = x0 + 4 + i * 101, count = owned[i];
+    if (count >= kind.max) {
+      box(zx, H - 42, 92, 36, "#363c52");
+      centerAt(kind.name + " " + count + "/" + kind.max, zx + 46, H - 36, kind.color);
+      centerAt("MAX", zx + 46, H - 22, "#8ee06a");
+    } else {
+      const price = unitPrice(kind, count);
+      buyPad("energy" + i, zx, H - 42, 92, 36, kind.pad + " " + count + "/" + kind.max, price, () => buyEnergyUnit(i));
+      centerAt(kind.about, zx + 46, tall ? H - 27 : H - 30, "#d8d2e6");
+    }
+  });
+
+  // ---- the big board: how much energy, how big the boost, and the graph
+  box(x0, 47, 300, tall ? 63 : 54, "#262c45");
+  rect(x0 + 1, 48, 298, 1, "#8390b5");
+  drawText("ENERGY", x0 + 6, tall ? 51 : 52, "#9d93b5");
+  drawText(energy.toFixed(1), x0 + 6, tall ? 63 : 61, "#ffe27a", 2);
+  drawText("MONEY BOOST", x0 + 6, tall ? 82 : 78, "#9d93b5");
+  drawText("X" + boost.toFixed(2), x0 + 6, tall ? 93 : 87, "#8ee06a", 2);
+  box(x0 + 128, 50, 166, tall ? 57 : 48, "#1b2238");
+  const gx = x0 + 132, gy = 54 + (tall ? 3 : 0), gw = 158, gh = tall ? 40 : 38, top2 = Math.log(multiplierFor(MAX_ENERGY));
+  for (let k = 1; k <= 4; k++) rect(gx, gy + Math.round(gh * k / 5), gw, 1, "#2f3858");        // faint guide lines
+  let lastY = null;
+  for (let px = 0; px <= gw; px++) {                                                         // the curve (steep at first, flat later)
+    const e = MAX_ENERGY * px / gw;
+    const py = gy + gh - Math.round(gh * Math.log(multiplierFor(e)) / top2);
+    rect(gx + px, py, 1, 2, e <= energy ? "#8ee06a" : "#4a5a85");
+    if (lastY !== null && Math.abs(py - lastY) > 1) rect(gx + px, Math.min(py, lastY), 1, Math.abs(py - lastY), e <= energy ? "#8ee06a" : "#4a5a85");
+    lastY = py;
+  }
+  const dotX = gx + Math.round(gw * Math.min(1, energy / MAX_ENERGY));
+  const dotY = gy + gh - Math.round(gh * Math.log(boost) / top2);
+  rect(dotX, gy, 1, gh, "#5a6a95");
+  disc(dotX, dotY, 3, "#ffffff");
+  disc(dotX, dotY, 2, "#ffd75e");
+  drawText("ENERGY", gx + gw - textWidth("ENERGY"), gy + gh + 2 - 0, "#6d79a0");
+  drawText("X" + multiplierFor(MAX_ENERGY).toFixed(0), gx + 2, gy, "#8ee06a");
+  const next = "NEXT ENERGY: X" + boostAt(Math.floor(energy) + 1).toFixed(2);
+  drawText(next, gx + gw - textWidth(next), gy, "#ffd75e");
+  const sunText = "SUN " + Math.round(sun * 100) + "%";
+  drawText(sunText, x0 + 122 - textWidth(sunText), tall ? 51 : 52, sun > 0.5 ? "#ffe27a" : "#9d93b5");
+}
+
+// a little board on every floor that shows how much your money is boosted
+function drawBoostTag() {
+  if (!save.energyOn) return;
+  const text = "X" + moneyMultiplier().toFixed(2), left = 5 + textWidth("$" + save.money, 2) + 14 + 5;
+  box(left, 6, textWidth(text) + 18, 13, "#262c45");
+  rect(left + 5, 8, 2, 3, "#ffe27a"); rect(left + 3, 10, 4, 2, "#ffe27a"); rect(left + 4, 12, 2, 3, "#ffe27a"); rect(left + 6, 14, 2, 3, "#ffe27a");   // a little bolt
+  drawText(text, left + 12, 9, "#8ee06a");
 }
 
 const SCREENS = { menu: drawMenu, settings: drawSettings, login: drawLogin, play: drawPlay, reset: drawReset, language: drawLanguage };
